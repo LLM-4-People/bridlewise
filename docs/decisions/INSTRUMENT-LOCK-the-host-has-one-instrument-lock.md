@@ -34,11 +34,12 @@ nothing about either tree).
   perf profile; a slot run; a flake reproduction): its door passes
   `wholeInstrumentTestFileCount`, and a kind config does not name is refused.
   The vitest door counts the files vitest itself selects (its own CLI parser
-  and specification search), a `vitest list` included: no verb is exempt
-  (a setup step that lists the suite, `web-module-cache`, is declared
-  `holdsInstrumentLock`: the checkout runner takes the lock before it starts,
-  its wait counting toward no timeout, once per tree, and a read-only create
-  skips it, so a create waits behind a validate and never fails for it). The
+  and specification search), a `vitest list` included: no verb is exempt.
+  (Checkout setup once had a heavy step, the web module cache warm-up that
+  listed the suite, admitted by the checkout runner under the lock. It was
+  removed on 2026-10-29 with the mechanism that admitted it: an optimisation
+  judged by a 600 s wall ceiling with a timed retry, it refused flake
+  reproductions on a loaded host, #652.) The
   engine runner and the web runner count their own arguments
   (`namedTestFileCount`); a web run that miscounts itself light is still
   caught by the vitest door, which re-runs it inside the supervising door.
@@ -81,3 +82,27 @@ nothing about either tree).
 - **Fairness is open.** A waiter polls, so a holder whose next run starts at
   once can win every hand-over (INSTRUMENT-LOCK-FAIRNESS): its ordering lives
   inside the one primitive, never a second mechanism beside it.
+
+## Amended by NO-LOAD-BLOCK (2026-10-15)
+
+[NO-LOAD-BLOCK](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/decisions/NO-LOAD-BLOCK-nothing-is-blocked-by-cpu-load.md) changes this
+decision's rule that **a second heavy run waits**. The amended rule: nothing
+waits on, or fails because of, host CPU load. Once every judged measurement is
+load-independent (CPU work, not wall time: [Q-TX2](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/decisions/Q-TX2-budgets-count-cpu-work.md),
+[UI-CPU](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/decisions/UI-CPU-browser-gates-judged-in-cpu-work.md)), the one instrument lock
+gives way to concurrent runs under per-run caps; landings are never queued
+behind lab runs.
+
+**Built, and this decision superseded (2026-10-22).** No heavy run waits for
+another. `src/process/instrument-lock.ts` admits every heavy run AT ONCE and
+records it in a run registry beside the configured path (shown, never waited
+on); the admitting process moves into a cgroup v2 scope of the run's own
+(`testExecution.instrumentLock.perRun`: memory ceiling and CPU weight) and
+under the harness's CPU-time limit (`src/process/subprocess-bounds.ts`), so
+everything the run starts is born under both. A host that cannot make the scope
+refuses the run (`per_run_caps_unavailable`); there is no uncapped mode. The
+wait, its poll interval and its signal handling are deleted. What stays of
+this decision: the registry's place and the one definition of heavy; the
+supervising door, adoption and borrowing; the stamp, until the measurement
+half retires it (audit A-04, A-07). Exclusivity survives only for the
+merge-ref update and single-writer database files.

@@ -18,6 +18,7 @@
  * Product-only documents are untouched, and a shared document whose prose
  * already matches is not rewritten.
  */
+import { readRepositoryCoordinates } from "./repository-coordinates.mjs";
 import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
@@ -29,7 +30,8 @@ const check = args.includes("--check") || !write;
 const root = process.cwd();
 const floorDocs = join(floor, "docs");
 const productDocs = join(root, "docs");
-const BASE = "https://llm-4-people.github.io/bridlewise";
+const repositories = readRepositoryCoordinates(root);
+const BASE = repositories.preview.site;
 
 if (!existsSync(floorDocs)) {
   console.error(`sync-docs: the floor tree was not found at ${floorDocs}`);
@@ -99,8 +101,8 @@ for (const file of walk(floorDocs)) {
       if (productFiles.has(targetRel)) return whole;
       const floorPage = targetRel.startsWith("floor/") || targetRel.startsWith("trackers/");
       const url = floorPage
-        ? `https://llm-4-people.github.io/bridlewise-testing/${targetRel.replace(/\.md$/u, "")}/`
-        : `https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/${targetRel}`;
+        ? `${repositories.development.site}/${targetRel.replace(/\.md$/u, "")}/`
+        : `${repositories.development.url}/blob/main/docs/${targetRel}`;
       return `](${url}${fragment})`;
     },
   );
