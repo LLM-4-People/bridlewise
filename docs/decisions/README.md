@@ -34,7 +34,7 @@ commands these files name exist; the commit door judges the `acted_in` paths
 of every decision a commit writes).
 
 How far each decision is built is drawn on the
-[development floor](https://llm-4-people.github.io/bridlewise-testing/floor/index/#how-far-the-decisions-are-built), counted
+[development floor](https://bridlewise.llm4people.dev/floor/#how-far-the-decisions-are-built), counted
 from these files when the site is built.
 
 The index below is GENERATED from the files' front matter and titles by

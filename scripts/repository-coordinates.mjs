@@ -28,8 +28,16 @@ export function repositoryCoordinates(declaration) {
   return { preview: repository(preview, declaration.previewSite), development: repository(development, declaration.developmentSite), workflowCommit };
 }
 
-export function readRepositoryCoordinates(directory = root) {
-  return repositoryCoordinates(JSON.parse(readFileSync(join(directory, declarationPath), "utf8")));
+export function readRepositoryCoordinates(directory = root, { floor } = {}) {
+  const declaration = JSON.parse(readFileSync(join(directory, declarationPath), "utf8"));
+  if (floor === undefined) return repositoryCoordinates(declaration);
+
+  const identity = JSON.parse(readFileSync(join(floor, ".github/forge/repository-identity.json"), "utf8"));
+  const declaredName = declaration.owner + "/" + declaration.development;
+  if (typeof identity.fullName !== "string" || identity.fullName.toLowerCase() !== declaredName.toLowerCase() || typeof identity.pagesUrl !== "string") {
+    throw new Error("The floor checkout must supply the declared development repository and its published Pages URL");
+  }
+  return repositoryCoordinates({ ...declaration, developmentSite: identity.pagesUrl });
 }
 
 // Match the named field exactly once. Keeping the prefix and any trailing YAML

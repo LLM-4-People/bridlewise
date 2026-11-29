@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -82,4 +83,42 @@ test("the writer updates stale files and converges without changing caller-owned
   const guide = "docs/llms.txt";
   writeFileSync(join(directory, guide), readFileSync(join(root, guide)));
   assert.deepEqual([...projectRepositoryFiles(directory, projected).keys()], [guide]);
+});
+
+test("projected floor links follow the checked-out repository's published site and page", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "bridlewise-floor-links-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const product = join(directory, "preview");
+  const floor = join(directory, "development");
+  function write(base, file, text) {
+    mkdirSync(dirname(join(base, file)), { recursive: true });
+    writeFileSync(join(base, file), text);
+  }
+  write(product, declarationPath, JSON.stringify(declaration));
+  const identity = { fullName: current.development.fullName, pagesUrl: "https://floor.example.invalid/sandbox/" };
+  const identityPath = ".github/forge/repository-identity.json";
+  write(floor, identityPath, JSON.stringify(identity));
+  write(product, "docs/guide.md", "# Guide\n");
+  write(floor, "docs/guide.md", [
+    "# Guide", "", "[go](floor/index.md#details)", "[hidden](trackers/private.md#history)",
+    "[source](floor/undeclared.md#more)", "",
+  ].join("\n"));
+  write(floor, "docs/floor/index.md", '---\npermalink: "/handbook/" # public route\n---\n# Details\n');
+  write(floor, "docs/trackers/private.md", "---\npublished: false # retained as source\npermalink: /private/\n---\n# History\n");
+  write(floor, "docs/floor/undeclared.md", "# More\n");
+  const sync = (mode) => execFileSync(process.execPath, [join(root, "scripts/sync-docs.mjs"), "--floor", floor, mode], {
+    cwd: product, stdio: "pipe",
+  });
+  sync("--write");
+  const projected = readFileSync(join(product, "docs/guide.md"), "utf8");
+  assert.ok(projected.includes("[go](https://floor.example.invalid/sandbox/handbook/#details)"));
+  assert.ok(projected.includes("[hidden](" + current.development.url + "/blob/main/docs/trackers/private.md#history)"));
+  assert.ok(projected.includes("[source](" + current.development.url + "/blob/main/docs/floor/undeclared.md#more)"));
+  sync("--check");
+  for (const route of ["/../outside/", "/%2e%2e/outside/", "/part%2Fpart/", "/has whitespace/"]) {
+    write(floor, "docs/floor/index.md", '---\npermalink: "' + route + '"\n---\n# Details\n');
+    assert.throws(() => sync("--check"), /Invalid permalink/u);
+  }
+  write(floor, identityPath, JSON.stringify({ ...identity, fullName: current.preview.fullName }));
+  assert.throws(() => sync("--check"), /declared development repository/u);
 });
