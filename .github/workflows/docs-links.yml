@@ -42,3 +42,7 @@ jobs:
 
       - name: Check the shared records match the floor
         run: node scripts/sync-docs.mjs --floor .floor --check
+
+      - name: Render the documentation before merge
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/build-docs
