@@ -30,13 +30,13 @@ const check = args.includes("--check") || !write;
 const root = process.cwd();
 const floorDocs = join(floor, "docs");
 const productDocs = join(root, "docs");
-const repositories = readRepositoryCoordinates(root);
-const BASE = repositories.preview.site;
 
 if (!existsSync(floorDocs)) {
   console.error(`sync-docs: the floor tree was not found at ${floorDocs}`);
   process.exit(2);
 }
+
+const repositories = readRepositoryCoordinates(root, { floor });
 
 const walk = (dir, out = []) => {
   for (const entry of readdirSync(dir)) {
@@ -53,14 +53,34 @@ const stripFrontMatter = (text) => {
   const close = text.indexOf("\n", end + 4);
   return { front: text.slice(0, close + 1), body: text.slice(close + 1).replace(/^\n+/u, "") };
 };
-const prettyPath = (docsRelative) => {
-  const withoutExt = docsRelative.replace(/\.md$/u, "");
-  const parts = withoutExt.split("/");
-  const last = parts.pop();
-  if (last === "index") return `${BASE}/${parts.join("/")}`.replace(/\/$/u, "");
-  if (last === "README") return `${BASE}/${parts.join("/")}`;
-  return `${BASE}/${[...parts, last].join("/")}/`;
-};
+// An external floor page owns its permalink. When it has no declared published
+// URL, the source link still reaches that document and its heading on GitHub.
+function floorTarget(targetRel) {
+  const source = `${repositories.development.url}/blob/main/docs/${targetRel}`;
+  if (!targetRel.startsWith("floor/") && !targetRel.startsWith("trackers/")) return source;
+  const { front } = stripFrontMatter(readFileSync(join(floorDocs, targetRel), "utf8"));
+  const scalar = (name) => {
+    const matches = [...front.matchAll(new RegExp("^" + name + ":[ \\t]*(.*)$", "gmu"))];
+    if (matches.length > 1) throw new Error("Duplicate " + name + " in " + targetRel);
+    if (matches.length === 0) return undefined;
+    // Page controls are single scalar values. A YAML comment begins after
+    // whitespace; unsupported quoting or a multiline value cannot supply a URL.
+    const value = /^(?:"([^"\\\s#]+)"|'([^'\\\s#]+)'|([^\s#"'\\]+))(?:[ \t]+#.*)?$/u.exec(matches[0][1].trim());
+    if (!value) throw new Error("Invalid " + name + " in " + targetRel);
+    return value[1] ?? value[2] ?? value[3];
+  };
+  const published = scalar("published")?.toLowerCase();
+  if (published === "false") return source;
+  if (published !== undefined && published !== "true") throw new Error("Invalid published flag in " + targetRel);
+  const permalink = scalar("permalink");
+  if (permalink === undefined) return source;
+  const unsafeSegment = permalink.split("/").some(segment => {
+    const decoded = decodeURIComponent(segment);
+    return decoded === "." || decoded === ".." || /[/\\]/u.test(decoded);
+  });
+  if (!/^\/(?!\/)[^\s?#\\]*$/u.test(permalink) || unsafeSegment) throw new Error("Invalid permalink in " + targetRel);
+  return repositories.development.site + permalink;
+}
 
 // Pages the PRODUCT owns, not projections: its front door and anything else
 // whose subject is the product rather than the floor.
@@ -99,10 +119,7 @@ for (const file of walk(floorDocs)) {
       if (/^(?:https?:|\/)/u.test(href)) return whole;
       const targetRel = relative(floorDocs, resolve(dirname(file), href)).split(sep).join("/");
       if (productFiles.has(targetRel)) return whole;
-      const floorPage = targetRel.startsWith("floor/") || targetRel.startsWith("trackers/");
-      const url = floorPage
-        ? `${repositories.development.site}/${targetRel.replace(/\.md$/u, "")}/`
-        : `${repositories.development.url}/blob/main/docs/${targetRel}`;
+      const url = floorTarget(targetRel);
       return `](${url}${fragment})`;
     },
   );
