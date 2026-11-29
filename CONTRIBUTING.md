@@ -14,6 +14,13 @@ Thank you for looking at the machinery. Bridlewise is an experimental, pre-1.0 p
 
 The product repository is a curated projection. The testing repository carries the larger development surface and is intentionally noisier.
 
+The preview and development repository names and the shared workflow commit are maintained in
+[`.github/repository-coordinates.json`](.github/repository-coordinates.json). After a coordinated
+rename or pin update, run `node scripts/repository-coordinates.mjs --write` and review the
+generated workflow calls, Pages settings and package metadata. Run the same command with
+`--check` to check for drift. The public test suite also checks these files. Optional
+`previewSite` and `developmentSite` URLs select a custom HTTPS origin and base path for each site.
+
 ## Development setup
 
 Requirements: Linux (Landlock is Linux-only), Node `>=24.18.0 <25.0.0`, npm, Git, and optionally a C compiler for the guardian.
