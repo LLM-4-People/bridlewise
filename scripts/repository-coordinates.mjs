@@ -94,6 +94,7 @@ export function projectRepositoryFiles(directory, coordinates, { write = false }
     [".github/workflows/docs-links.yml", text => field(text, "          repository", development.fullName)],
     ["docs/_config.yml", text => fields(text, {
       url: JSON.stringify(preview.origin), baseurl: JSON.stringify(preview.basePath),
+      repository: JSON.stringify(preview.fullName), product_repository: JSON.stringify(preview.fullName),
       repository_url: JSON.stringify(preview.url), testing_url: JSON.stringify(development.url), security_url: JSON.stringify(security),
     })],
     ["CITATION.cff", text => fields(text, { "repository-code": JSON.stringify(preview.url), url: JSON.stringify(preview.site + "/") })],

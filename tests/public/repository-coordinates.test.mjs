@@ -27,6 +27,8 @@ test("a coordinated name change retargets each role while retaining the workflow
   assert.ok(workflow("docs-links").includes("repository: " + changed.development.fullName));
   const config = outputs.get("docs/_config.yml");
   assert.ok(config.includes("baseurl: " + JSON.stringify(changed.preview.basePath)));
+  assert.ok(config.split("\n").includes("repository: " + JSON.stringify(changed.preview.fullName)));
+  assert.ok(config.split("\n").includes("product_repository: " + JSON.stringify(changed.preview.fullName)));
   assert.ok(config.includes("testing_url: " + JSON.stringify(changed.development.url)));
   for (const path of ["package.json", "engine/package.json"]) {
     const pkg = JSON.parse(outputs.get(path));
