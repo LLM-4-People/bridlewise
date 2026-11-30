@@ -40,10 +40,10 @@ export function readRepositoryCoordinates(directory = root, { floor } = {}) {
   return repositoryCoordinates({ ...declaration, developmentSite: identity.pagesUrl });
 }
 
-// Match the named field exactly once. Keeping the prefix and any trailing YAML
-// comment lets the remainder of each document stay author-owned.
+// Whitespace separates a trailing YAML comment from the field value.
+// A hash inside a URL belongs to the value and is replaced along with it.
 function field(text, keyPattern, value) {
-  const expression = new RegExp(`^(${keyPattern}:[ \\t]+)([^#\\n]+?)([ \\t]*(?:#[^\\n]*)?)$`, "gmu");
+  const expression = new RegExp(`^(${keyPattern}:[ \\t]+)([^\\n]+?)([ \\t]+#[^\\n]*|[ \\t]*)$`, "gmu");
   let count = 0;
   const updated = text.replace(expression, (_match, prefix, _old, comment) => {
     count += 1;
@@ -96,6 +96,7 @@ export function projectRepositoryFiles(directory, coordinates, { write = false }
   const { preview, development } = coordinates;
   const security = preview.url + "/blob/main/SECURITY.md";
   const projections = new Map([
+    ["CONTRIBUTING.md", text => field(text, "\\[development-guide\\]", development.url + "/blob/main/CONTRIBUTING.md#your-first-contribution")],
     [".github/workflows/promotion-check.yml", text => reusableWorkflow(text, "promotion-gate", coordinates, true)],
     [".github/workflows/release.yml", text => reusableWorkflow(text, "promotion-gate", coordinates, true)],
     [".github/workflows/workflow-failure-issue.yml", text => reusableWorkflow(text, "reusable-workflow-failure", coordinates)],
