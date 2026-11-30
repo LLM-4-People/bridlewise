@@ -18,6 +18,7 @@ test("published repository links and reusable workflow calls match their declara
 test("a coordinated name change retargets each role while retaining the workflow commit", () => {
   const changed = repositoryCoordinates({ ...declaration, preview: declaration.preview + "-archive", development: declaration.preview });
   const outputs = projectRepositoryFiles(root, changed);
+  assert.ok(outputs.get("CONTRIBUTING.md").split("\n").includes("[development-guide]: " + changed.development.url + "/blob/main/CONTRIBUTING.md#your-first-contribution"));
   const workflow = name => outputs.get(".github/workflows/" + name + ".yml");
   for (const [caller, target] of [
     ["promotion-check", "promotion-gate"], ["release", "promotion-gate"], ["workflow-failure-issue", "reusable-workflow-failure"],
@@ -71,8 +72,12 @@ test("the writer updates stale files and converges without changing caller-owned
 
   const caller = ".github/workflows/promotion-check.yml";
   const workflow = readFileSync(join(directory, caller), "utf8");
-  writeFileSync(join(directory, caller), workflow.replace(projected.development.fullName, "wrong-owner/wrong-repo"));
-  assert.deepEqual([...projectRepositoryFiles(directory, projected).keys()], [caller]);
+  const edited = workflow.replace(projected.development.fullName, "wrong-owner/wrong-repo")
+    .replace(projected.workflowCommit, projected.workflowCommit + " # keep this workflow comment");
+  writeFileSync(join(directory, caller), edited);
+  const repair = projectRepositoryFiles(directory, projected);
+  assert.deepEqual([...repair.keys()], [caller]);
+  assert.ok(repair.get(caller).includes(projected.workflowCommit + " # keep this workflow comment"));
   const call = workflow.split("\n").find(line => line.startsWith("    uses:"));
   assert.ok(call);
   for (const replacement of ["", call + "\n" + call]) {
