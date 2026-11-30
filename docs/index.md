@@ -11,11 +11,11 @@ page_class: home
   <h1>Every run, recorded.<br><span class="beam-text">Every tool, governed.</span></h1>
   <p class="lede">Bridlewise is a coding cockpit you run on your own machine. A conversation becomes a run: a recorded causal stream of model turns, tool calls, file effects, checks, and findings — with the tool surface gated before and during execution. The repository is its flight recorder.</p>
   <div class="actions">
-    <a class="button primary" href="{{ '/run/' | relative_url }}">Try the interactive demo</a>
+    <a class="button primary" href="{{ site.data.guided_demo.path | relative_url }}">Try the guided coding demo</a>
     <a class="button" href="{{ '/quickstart/' | relative_url }}">Install locally</a>
     <a class="button" href="https://github.com/LLM-4-People/bridlewise">Read the source</a>
   </div>
-  <p class="hero-note">Select a timeline event in the synthetic demo to inspect its details. To edit your own files, install Bridlewise locally and start with a disposable copy.</p>
+  <p class="hero-note">Follow a recorded code fix from a failing check to a passing one, or <a href="{{ '/run/' | relative_url }}">explore the original run timeline</a>. To edit your own files, install Bridlewise locally and start with a disposable copy.</p>
 
   <figure class="hero-figure">
     <img src="{{ '/assets/hero.png' | relative_url }}" alt="The Bridlewise cockpit: a run rendered as a causal stream of turns, tool calls, file effects, checks, and findings">
