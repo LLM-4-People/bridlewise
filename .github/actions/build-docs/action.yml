@@ -1,0 +1,70 @@
+name: Build the documentation site
+description: Render the preview site with the GitHub Pages Jekyll environment.
+runs:
+  using: composite
+  steps:
+    - name: Resolve the recorded demo and its Pages mount
+      id: demo
+      shell: bash
+      run: node scripts/guided-demo.mjs inputs
+
+    - name: Restore the built guided demo
+      id: replay
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ${{ steps.demo.outputs.directory }}
+        key: guided-demo-${{ runner.os }}-${{ runner.arch }}-${{ steps.demo.outputs.commit }}-${{ steps.demo.outputs.mount }}-${{ hashFiles('.nvmrc', '.github/actions/build-docs/action.yml', 'scripts/guided-demo.mjs') }}
+
+    - name: Check out the immutable demo producer
+      if: steps.replay.outputs.cache-hit != 'true'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: ${{ steps.demo.outputs.repository }}
+        ref: ${{ steps.demo.outputs.commit }}
+        path: .guided-source
+        persist-credentials: false
+
+    - name: Use the producer's Node version
+      if: steps.replay.outputs.cache-hit != 'true'
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      with:
+        node-version-file: .guided-source/.nvmrc
+        package-manager-cache: false
+
+    - name: Install the producer's locked web dependencies
+      if: steps.replay.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: .guided-source
+      run: npm ci --no-audit --no-fund --ignore-scripts
+
+    - name: Set up the producer's engine
+      if: steps.replay.outputs.cache-hit != 'true'
+      uses: ./.guided-source/.github/actions/engine-setup
+      with:
+        root: .guided-source
+        ignore-scripts: "true"
+
+    - name: Build the guided coding demo
+      if: steps.replay.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: .guided-source
+      env:
+        DEMO_PATH: ${{ steps.demo.outputs.directory }}
+        DEMO_PREFIX: ${{ steps.demo.outputs.prefix }}
+      run: node scripts/build-demo.ts --out "$GITHUB_WORKSPACE/$DEMO_PATH" --baseurl "$DEMO_PREFIX"
+
+    - name: Verify the replay's published source and fixture
+      shell: bash
+      run: node scripts/guided-demo.mjs verify
+
+    - name: Build with Jekyll
+      uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
+      with:
+        source: ./docs
+        destination: ./_site
+
+    - name: Verify Jekyll preserved the entire replay
+      shell: bash
+      env:
+        DEMO_PATH: ${{ steps.demo.outputs.directory }}
+      run: diff -qr -- "$DEMO_PATH" "_site/${DEMO_PATH#docs/}"

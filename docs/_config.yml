@@ -5,6 +5,8 @@ url: "https://llm-4-people.github.io"
 baseurl: "/bridlewise"
 lang: en
 license: "AGPL-3.0"
+repository: "LLM-4-People/bridlewise"
+product_repository: "LLM-4-People/bridlewise"
 repository_url: "https://github.com/LLM-4-People/bridlewise"
 testing_url: "https://github.com/LLM-4-People/bridlewise-testing"
 security_url: "https://github.com/LLM-4-People/bridlewise/blob/main/SECURITY.md"
