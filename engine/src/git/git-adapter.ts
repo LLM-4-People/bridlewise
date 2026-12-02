@@ -170,7 +170,9 @@ export function createGitAdapter(
       workingDirectory: context.workingDirectory,
     });
     const input = Buffer.alloc(0);
-    const result = runPinnedProcess(profile, runtime.executable, {}, [...args], input);
+    // Missing attribution must refuse rather than guess a host user. A CLI
+    // setting also outranks a caller's GIT_CONFIG_COUNT environment entries.
+    const result = runPinnedProcess(profile, runtime.executable, {}, ["-c", "user.useConfigOnly=true", ...args], input);
     if (!result.terminationAccepted) {
       throw gitError(
         context.operation,
@@ -188,20 +190,36 @@ export function createGitAdapter(
     return result;
   }
 
+  function attributedContext(
+    context: GitOperationContext,
+    request: Pick<GitCommitRequest, "path" | "identity">,
+    operation: GitOperationContext["operation"],
+  ): GitOperationContext {
+    return {
+      ...context,
+      workingDirectory: request.path,
+      operation,
+      ...(request.identity === undefined ? {} : { identity: request.identity }),
+    };
+  }
+
   function buildGitEnvironment(context: GitOperationContext): Record<string, string> {
     const env: Record<string, string> = {
+      ...context.environment,
       GIT_OPTIONAL_LOCKS: "0",
       GIT_TERMINAL_PROMPT: "0",
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_CONFIG_GLOBAL: "/dev/null",
       LC_ALL: "C",
-      GIT_AUTHOR_NAME: context.identity.name,
-      GIT_AUTHOR_EMAIL: context.identity.email,
-      GIT_COMMITTER_NAME: context.identity.name,
-      GIT_COMMITTER_EMAIL: context.identity.email,
     };
-    for (const [key, value] of Object.entries(context.environment)) {
-      env[key] = value;
+    // An explicit API identity outranks environment attribution. Without
+    // one, leave each native author/committer setting intact. Global/system
+    // config stays outside this adapter's admitted configuration boundary.
+    if (context.identity !== undefined) {
+      env.GIT_AUTHOR_NAME = context.identity.name;
+      env.GIT_AUTHOR_EMAIL = context.identity.email;
+      env.GIT_COMMITTER_NAME = context.identity.name;
+      env.GIT_COMMITTER_EMAIL = context.identity.email;
     }
     return env;
   }
@@ -536,7 +554,7 @@ export function createGitAdapter(
       else args.push("--ff-only");
       args.push(request.remote, request.branch);
       const result = runGit(
-        { ...context, workingDirectory: request.path, operation: "pull" },
+        attributedContext(context, request, "pull"),
         args,
         EXIT_OK_OR_CHANGED_OR_UNBORN,
       );
@@ -588,9 +606,15 @@ export function createGitAdapter(
       if (!isAbsolute(request.path)) {
         throw new InputError("Commit path must be absolute", "git_commit_path_invalid");
       }
+      context = attributedContext(context, request, "commit");
+      // Resolve both native roles before staging. A missing or invalid
+      // identity must not turn an untracked/unstaged file into staged work.
+      // These results remain in memory and are never recorded as evidence.
+      runGit(context, ["var", "GIT_AUTHOR_IDENT"], EXIT_OK);
+      runGit(context, ["var", "GIT_COMMITTER_IDENT"], EXIT_OK);
       if (request.stageAll) {
         runGit(
-          { ...context, workingDirectory: request.path, operation: "commit" },
+          context,
           ["add", "-A"],
           EXIT_OK,
         );
@@ -598,24 +622,24 @@ export function createGitAdapter(
       const args = ["commit", "-m", request.message];
       if (request.allowEmpty) args.push("--allow-empty");
       runGit(
-        { ...context, workingDirectory: request.path, operation: "commit" },
+        context,
         args,
         EXIT_OK,
       );
       const shaResult = runGit(
-        { ...context, workingDirectory: request.path, operation: "commit" },
+        context,
         ["rev-parse", "HEAD"],
         EXIT_OK,
       );
       const commitSha = stdoutString(shaResult).trim();
       const treeResult = runGit(
-        { ...context, workingDirectory: request.path, operation: "commit" },
+        context,
         ["rev-parse", "HEAD^{tree}"],
         EXIT_OK,
       );
       const treeSha = stdoutString(treeResult).trim();
       const parentsResult = runGit(
-        { ...context, workingDirectory: request.path, operation: "commit" },
+        context,
         ["rev-list", "--parents", "-n", "1", "HEAD"],
         EXIT_OK,
       );
@@ -666,9 +690,7 @@ export function createGitAdapter(
       if (request.annotated) {
         args.push("-a");
         args.push("-m", request.message ?? "");
-        if (request.identity !== undefined) {
-          context = { ...context, identity: request.identity };
-        }
+        context = attributedContext(context, request, "tag");
       }
       args.push(request.name);
       if (request.target !== undefined) args.push(request.target);
@@ -728,7 +750,7 @@ export function createGitAdapter(
       let result: PinnedProcessResult;
       try {
         result = runGit(
-          { ...context, workingDirectory: request.path, operation: "merge" },
+          attributedContext(context, request, "merge"),
           args,
           EXIT_OK,
         );
@@ -775,7 +797,7 @@ export function createGitAdapter(
       let result: PinnedProcessResult;
       try {
         result = runGit(
-          { ...context, workingDirectory: request.path, operation: "rebase" },
+          attributedContext(context, request, "rebase"),
           ["rebase", request.branch],
           EXIT_OK,
         );
@@ -1071,7 +1093,7 @@ export function createGitAdapter(
       }
       if (request.mode === "revert") {
         runGit(
-          { ...context, workingDirectory: request.path, operation: "rollback" },
+          attributedContext(context, request, "rollback"),
           ["revert", "--no-edit", request.target],
           EXIT_OK,
         );
@@ -1146,13 +1168,13 @@ export function resolveGitExecutable(override?: string): string {
 
 export function defaultOperationContext(
   workingDirectory: string,
-  identity: GitIdentity,
+  identity: GitIdentity | undefined,
   operation: string,
   timeoutMs?: number,
 ): GitOperationContext {
   return deepFreeze({
     workingDirectory,
-    identity,
+    ...(identity === undefined ? {} : { identity }),
     environment: {},
     timeoutMs: timeoutMs ?? DEFAULT_GIT_INSPECT_TIMEOUT_MS,
     operation: operation as GitOperationContext["operation"],
