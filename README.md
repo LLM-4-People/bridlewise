@@ -7,6 +7,8 @@
 <p align="center"><strong>Every run, recorded. Every tool, governed.</strong><br>
 A local-first coding cockpit for working with language models on real repositories.</p>
 
+<p align="center"><a href="https://llm-4-people.github.io/bridlewise/run-preview/"><strong>Try a recorded coding task in your browser</strong></a></p>
+
 <p align="center">
   <a href="https://github.com/LLM-4-People/bridlewise/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/LLM-4-People/bridlewise/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/LLM-4-People/bridlewise/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/LLM-4-People/bridlewise/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
