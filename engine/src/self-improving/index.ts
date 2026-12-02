@@ -66,7 +66,8 @@ export class SelfImprovingWorkflow {
 
   /**
    * Run one learning round over the current log. Returns the full
-   * RoundResult + the identified inefficiencies.
+   * RoundResult + the identified inefficiencies and recommendations. No
+   * workflow-improvement actuator is invoked by this analysis.
    */
   runRound(options?: {
     verifications?: ReadonlyMap<string, VerificationOutcome>;
@@ -79,6 +80,7 @@ export class SelfImprovingWorkflow {
   }): {
     roundResult: RoundResult;
     inefficiencies: InefficiencyFinding[];
+    /** Legacy result field; empty because this analysis applies no improvement. */
     improvementsApplied: Improvement[];
     improvementsRecommended: Improvement[];
   } {

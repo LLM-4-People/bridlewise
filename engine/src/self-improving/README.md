@@ -2,6 +2,20 @@
 
 The self-improving domain: the analysis that turns recorded performance into improvement suggestions.
 
+## Recommendation reporting
+
+`SelfImprovingWorkflow.runRound()` retains every workflow finding in
+`improvementsRecommended`, including suggestions classified as safe. Its
+historical `improvementsApplied` field is empty: this analyzer invokes no
+workflow-improvement actuator. The `applyImprovements` helper keeps its public
+name and result shape for existing consumers.
+
+Recommendation IDs, evidence, suggestions, sources and safety classifications
+keep their existing schema. `admittedAt` records the analysis round. Older
+results could label a safe suggestion as applied solely because of that
+classification; those records alone do not establish an application or
+activation. Historical records are retained without a data migration.
+
 ## What each file does
 
 - `command-log.ts` — EXP424 — Command Log: the canonical append-only log of every command.

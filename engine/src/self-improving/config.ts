@@ -150,9 +150,9 @@ export const BEST_PRACTICE_SCHEMA = BEST_PRACTICE_SPEC_SCHEMA.extend({
 export type BestPractice = z.infer<typeof BEST_PRACTICE_SCHEMA>;
 
 /**
- * Workflow improvement (an identified inefficiency + suggested improvement).
- * Improvements are EITHER auto-applied (if `safe: true` and `action` is
- * whitelisted) OR surfaced to the user as a recommendation.
+ * Workflow recommendation (an identified inefficiency + suggested change).
+ * `safe` is an analysis classification, and the historical `admittedAt`
+ * field identifies its analysis round. Neither is application evidence.
  */
 export const IMPROVEMENT_SCHEMA = z.object({
   id: z.string().min(1),
