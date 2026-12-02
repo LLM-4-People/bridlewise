@@ -1,15 +1,15 @@
 ---
 layout: default
-title: "Bridlewise — every run, recorded. Every tool, governed."
-description: "A local-first, experimental coding cockpit. The repository is a run record: eight beats from intent to release, with governed tools and visible limits."
+title: "Review a code change in Bridlewise"
+description: "Step through a recorded coding task in Bridlewise. Inspect the edit, its checks and the tool request the policy refused."
 permalink: /
 page_class: home
 ---
 
 <section class="hero hero-demo">
   <div class="hero-intro">
-    <h1>Every run, <em>recorded.</em></h1>
-    <p class="lede">A local coding cockpit. Every tool, governed.</p>
+    <h1>Review a <em>code change</em></h1>
+    <p class="lede">Bridlewise keeps a local record of tool calls and checks.</p>
   </div>
 
   <div class="hero-workspace">
@@ -38,13 +38,13 @@ page_class: home
         <tr><th>Beat</th><th>What the record holds</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>1 · Intent</strong></td><td>The prompt, project, model, and plan — what the run is trying to do.</td></tr>
+        <tr><td><strong>1 · Intent</strong></td><td>The prompt, project, model, and plan describe what the run is trying to do.</td></tr>
         <tr><td><strong>2 · Boundary</strong></td><td>The provider, tool registry, policy, project root, and confinement decision.</td></tr>
         <tr><td><strong>3 · Tool</strong></td><td>The registered tool, typed arguments, and the pre-dispatch gate's answer.</td></tr>
-        <tr><td><strong>4 · Effect</strong></td><td>A file diff, command result, or process effect — with a rollback handle where one exists.</td></tr>
+        <tr><td><strong>4 · Effect</strong></td><td>A file diff, command result, or process effect, with a rollback handle where one exists.</td></tr>
         <tr><td><strong>5 · Check</strong></td><td>The check, its before-and-after state, and the delta that actually moved.</td></tr>
         <tr><td><strong>6 · Finding</strong></td><td>What a check or detector found, with its source and derivation.</td></tr>
-        <tr><td><strong>7 · Decision</strong></td><td>Allow, deny, stop, retry, or escalate — including the typed refusals.</td></tr>
+        <tr><td><strong>7 · Decision</strong></td><td>Whether to allow, deny, stop, retry, or escalate, including any refusal code.</td></tr>
         <tr><td><strong>8 · Release</strong></td><td>What leaves the harness: a diff, a report, a commit, or a published artifact.</td></tr>
       </tbody>
     </table>
@@ -90,7 +90,7 @@ page_class: home
     <article class="feature">
       <p class="feature-kicker">Instrument 01 · The flight recorder</p>
       <h3>Run 0001: trace the request boundary</h3>
-      <p>Move through eight beats — intent, model turn, governed tool, file effect, check, finding, refusal, release. Follow cause to effect, inspect the evidence, and see where a redaction happened.</p>
+      <p>Trace the intent, model turn, governed tool, file effect, check, finding, refusal, and release. Follow cause to effect, inspect the evidence, and see where a redaction happened.</p>
       <p><a href="{{ '/run/' | relative_url }}">Enter the run record →</a></p>
     </article>
     <article class="feature">
@@ -102,7 +102,7 @@ page_class: home
     <article class="feature">
       <p class="feature-kicker">Instrument 03 · The repository</p>
       <h3>The project is a run record too.</h3>
-      <p>Actions are checks. Security is custody. Releases are effects. Issues are findings. The GitHub map names what each surface proves — and what it does not.</p>
+      <p>Actions are checks. Security is custody. Releases are effects. Issues are findings. The GitHub map explains what you can verify from each record.</p>
       <p><a href="{{ '/github/' | relative_url }}">Read the GitHub map →</a></p>
     </article>
   </div>
@@ -187,7 +187,7 @@ page_class: home
 </section>
 
 <section class="section cta">
-  <p class="eyebrow">Take it for a spin — carefully</p>
+  <p class="eyebrow">Local setup</p>
   <h2>Clone it. Read the record. Tell us what breaks.</h2>
   <p>Install with Node 24, start the loopback server, create the first account, and point it at a disposable repository. If the evidence does not match the claim, that is a bug worth reporting.</p>
   <div class="actions">
