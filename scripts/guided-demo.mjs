@@ -5,9 +5,13 @@ import { join } from "node:path";
 import { readRepositoryCoordinates } from "./repository-coordinates.mjs";
 
 const { preview, development } = readRepositoryCoordinates();
-const { commit, path } = JSON.parse(readFileSync("docs/_data/guided_demo.json", "utf8"));
+const { commit, path, sourceRepository } = JSON.parse(readFileSync("docs/_data/guided_demo.json", "utf8"));
 if (!/^[0-9a-f]{40}$/u.test(commit) || !/^\/[a-z][a-z0-9-]*\/$/u.test(path)) {
   throw new Error("The guided demo needs an immutable commit and a single Pages directory");
+}
+// The pinned producer records its repository name at that commit, even after a rename.
+if (typeof sourceRepository !== "string" || !/^[a-z0-9][a-z0-9.-]*\/[a-z0-9][a-z0-9._-]*$/iu.test(sourceRepository)) {
+  throw new Error("The guided demo needs the producing commit's recorded owner/repository");
 }
 const directory = join("docs", path.slice(1, -1));
 const prefix = preview.basePath + path;
@@ -23,7 +27,7 @@ if (mode === "inputs") {
   const manifest = JSON.parse(readFileSync(join(directory, "replay-manifest.json"), "utf8"));
   const fixture = readFileSync(join(directory, "public-replay.json"));
   const digest = createHash("sha256").update(fixture).digest("hex");
-  if (manifest.source?.repository !== development.fullName || manifest.source?.commit !== commit ||
+  if (manifest.source?.repository !== sourceRepository || manifest.source?.commit !== commit ||
       manifest.source?.dirty !== false || manifest.connections !== "none" ||
       manifest.entry !== "index.html" || manifest.fixture?.path !== "public-replay.json" ||
       manifest.fixture?.sha256 !== digest) {
