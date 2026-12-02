@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: setup
 title: "Quickstart"
 description: "Install Bridlewise from source, start the loopback server, create the first account, and configure a model provider."
 permalink: /quickstart/

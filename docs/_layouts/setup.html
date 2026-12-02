@@ -1,0 +1,23 @@
+---
+layout: default
+---
+{% assign quickstart = '/quickstart/' | relative_url %}
+{% assign codespaces = '/codespaces/' | relative_url %}
+<aside id="setup-options" class="callout" aria-label="Setup options for this preview">
+  <p><strong>Run a live task on your computer.</strong> Check the <a href="{{ quickstart }}#prerequisites">prerequisites</a>, <a href="{{ quickstart }}#install">install Bridlewise</a>, then <a href="{{ quickstart }}#start">start the cockpit</a>. For your <a href="{{ quickstart }}#first-run">first run</a>, bring a disposable project and your model provider’s endpoint, model ID and key.</p>
+  <p><strong>Prefer a GitHub workspace?</strong> {% if page.permalink == '/codespaces/' %}Sign in to GitHub to prepare a private Codespace.{% else %}<a href="{{ codespaces }}">Read the private Codespace setup</a> before signing in to GitHub.{% endif %} Codespaces uses your GitHub quota. Keep the forwarded ports private and <a href="{{ codespaces }}#codespace-connection">check which browser address this preview supports</a>.</p>
+</aside>
+{% if page.permalink == '/codespaces/' %}
+  {% capture connection %}<p id="codespace-connection"><strong>Opening the cockpit.</strong> This release expects <code>http://127.0.0.1:5173</code>. The web address in GitHub’s Ports panel has a different origin. To send a live prompt, <a href="{{ quickstart }}#install">install locally</a> and <a href="{{ quickstart }}#start">open the local cockpit</a>.</p>{% endcapture %}
+  {% comment %}Keep the product-specific connection note at the shared guide’s command section, including visits to its published fragment.{% endcomment %}
+  {% assign command_section = '<h2 id="first-commands">' %}
+  {% if content contains command_section %}
+    {% assign sections = content | split: command_section %}
+    {% capture heading_end %}</h2>{{ connection }}{% endcapture %}
+    {{ sections.first }}{{ command_section }}{{ sections.last | replace_first: '</h2>', heading_end }}
+  {% else %}
+    {{ connection }}{{ content }}
+  {% endif %}
+{% else %}
+  {{ content }}
+{% endif %}

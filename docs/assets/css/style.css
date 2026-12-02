@@ -402,6 +402,7 @@ html:not(.js) .theme-toggle {
 }
 
 html:not(.js) .hero-demo-frame { display: none; }
+html:not(.js):has(#setup-options) .site-header { position: static; }
 
 .hero-links {
   margin: 16px 0 0;

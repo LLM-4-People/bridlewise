@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: setup
 title: Open it in a Codespace
 description: The one-click GitHub Codespaces workspace for the Bridlewise developer preview, what it boots, and what it deliberately does not configure.
 permalink: /codespaces/
