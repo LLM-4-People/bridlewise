@@ -9,7 +9,7 @@ page_class: home
 <section class="hero hero-demo">
   <div class="hero-intro">
     <h1>Every run, recorded.<br><span class="beam-text">Every tool, governed.</span></h1>
-    <p class="lede">Bridlewise is a coding cockpit you run locally. Try a recorded task: inspect the fix, read its test result, and see which edit the workspace refused.</p>
+    <p class="lede">Bridlewise is a local coding cockpit. Step through a recorded task or set up your own.</p>
   </div>
 
   <div class="hero-workspace">

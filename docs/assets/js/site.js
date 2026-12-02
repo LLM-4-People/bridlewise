@@ -22,16 +22,20 @@
     }
   }
 
-  if (demoFrame) {
-    // Native focus inside the frame scrolls the parent document too. Keep the
-    // actual sticky header out of the space where the next record is revealed.
+  if (demoFrame || document.getElementById("setup-options")) {
+    // Native fragment links and focus inside the replay scroll the document.
+    // Keep their targets clear of the site's sticky header at its actual size.
     var header = document.querySelector(".site-header");
     if (header) {
-      new ResizeObserver(function () {
+      function sizeHeaderOffset() {
         root.style.scrollPaddingBlockStart = Math.ceil(header.getBoundingClientRect().height) + "px";
-      }).observe(header);
+      }
+      sizeHeaderOffset();
+      new ResizeObserver(sizeHeaderOffset).observe(header);
     }
+  }
 
+  if (demoFrame) {
     // The embedded replay reports its natural height after mounting and on every step.
     demoFrame.addEventListener("load", function () {
       demoReady = false;
