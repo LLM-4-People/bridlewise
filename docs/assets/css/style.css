@@ -208,7 +208,6 @@ hr {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .warning-banner a {
@@ -297,7 +296,6 @@ hr {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   padding: 7px 2px;
 }
@@ -317,7 +315,6 @@ hr {
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
   line-height: 1;
   min-height: 34px;
   padding: 9px 10px;
@@ -352,7 +349,6 @@ html:not(.js) .theme-toggle {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.13em;
-  text-transform: uppercase;
 }
 
 .eyebrow .dot {
@@ -1345,7 +1341,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
