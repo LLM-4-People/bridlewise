@@ -52,10 +52,9 @@ import {
  * call the implemented GitPort directly. All operations are recorded in the
  * timeline via the optional {@link GitEffectRecorder}.
  *
- * The `WorkspaceGitConfig` schema has no Git identity field, so a default
- * harness identity is used unless one is supplied via {@link
- * GitToolsOptions.identity}. This is a documented gap pending a config
- * identity field.
+ * An explicit {@link GitToolsOptions.identity} overrides attribution. When
+ * absent, the GitPort resolves the native roles through its admitted Git
+ * configuration profile; a missing role refuses instead of inventing one.
  */
 
 export type GitToolsOptions = Readonly<{
@@ -89,8 +88,6 @@ export type GitToolsOptions = Readonly<{
    */
   maxOutputBytes?: number;
 }>;
-
-const DEFAULT_IDENTITY: GitIdentity = deepFreeze({ name: "Code Harness", email: "bridlewise@local" });
 
 import {
   DEFAULT_CONTEXT_LINES,
@@ -182,7 +179,7 @@ export function createGitTools(options: GitToolsOptions): readonly RegisteredToo
   if (!isAbsolute(repositoryRoot)) {
     throw new InputError("repositoryRoot must be an absolute path", "tool_arguments_invalid");
   }
-  const identity = options.identity ?? DEFAULT_IDENTITY;
+  const identity = options.identity;
   const runtimeConfig = resolveRuntimeWorkspaceGitConfig(options.config);
   const config = runtimeConfig;
   const gitExecutablePath = options.gitExecutablePath ?? options.config.gitExecutablePath ?? resolveGitExecutable();
@@ -417,7 +414,7 @@ export function createGitTools(options: GitToolsOptions): readonly RegisteredToo
         return git.commit(deepFreeze({
           path: repositoryRoot,
           message,
-          identity,
+          ...(identity === undefined ? {} : { identity }),
           allowEmpty,
           stageAll,
         }), ctx);
