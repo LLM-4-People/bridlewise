@@ -8,15 +8,18 @@ page_class: home
 
 <section class="hero hero-demo">
   <div class="hero-intro">
-    <h1>Every run, recorded.<br><span class="beam-text">Every tool, governed.</span></h1>
-    <p class="lede">Bridlewise is a local coding cockpit. Step through a recorded task or set up your own.</p>
+    <h1>Every run, <em>recorded.</em></h1>
+    <p class="lede">A local coding cockpit. Every tool, governed.</p>
   </div>
 
   <div class="hero-workspace">
     <iframe class="hero-demo-frame" title="Try the guided Bridlewise example" src="{{ site.data.guided_demo.path | relative_url }}?view=embedded" height="544" data-demo-presentation="bridlewise-presentation-v1" loading="eager"></iframe>
     <noscript><p>Enable JavaScript to step through the example, or <a href="{{ '/quickstart/' | relative_url }}">read the Quickstart</a>.</p></noscript>
-    <p class="hero-links"><a href="{{ site.data.guided_demo.path | relative_url }}">Open the example on its own</a> or <a href="{{ '/run/' | relative_url }}">explore the original run timeline</a>.</p>
   </div>
+  <nav class="hero-links" aria-label="Other ways to explore the run">
+    <a href="{{ site.data.guided_demo.path | relative_url }}">Standalone example</a>
+    <a href="{{ '/run/' | relative_url }}">Original run timeline</a>
+  </nav>
 </section>
 
 <section class="section">
