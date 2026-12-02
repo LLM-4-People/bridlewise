@@ -49,24 +49,24 @@ It is not an open-core license with a proprietary "enterprise" edition, and ther
 
 ## How do I contribute?
 
-Start with the [testing floor](https://github.com/LLM-4-People/bridlewise-testing). It carries the prevention suite, benchmarks, design records, and the decision log. Read [CONTRIBUTING.md](https://github.com/LLM-4-People/bridlewise/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/LLM-4-People/bridlewise/blob/main/CODE_OF_CONDUCT.md).
+Start with the [contributor hub]({{ '/contribute/' | relative_url }}) and the [repository]({{ site.repository_url }}). It carries the product with its prevention suite, benchmarks, design records, and the decision log. Read [CONTRIBUTING.md](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/../CONTRIBUTING.md) and the [Code of Conduct](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/../CODE_OF_CONDUCT.md).
 
-Useful contributions include reproducible bug reports, a failing test for a real failure mode, documentation corrections, accessibility fixes, and provider compatibility evidence. The product branch is a projection of the development branch, so a change lands on the testing floor with its evidence and travels through the promotion door; do not expect a direct edit to `main`.
+Useful contributions include reproducible bug reports, a failing test for a real failure mode, documentation corrections, accessibility fixes, and provider compatibility evidence. Every change lands on `main` through a pull request with its evidence; the `product` branch is a projection of `main` and is never edited directly.
 
-## Why two repositories?
+## Why a `main` and a `product` branch?
 
-They have different jobs:
+One repository, two views of it:
 
-- **[`bridlewise`](https://github.com/LLM-4-People/bridlewise)** is the product: the cockpit, server, engine, guardian, shared contracts, scripts, and documentation. It is what you clone and run.
-- **[`bridlewise-testing`](https://github.com/LLM-4-People/bridlewise-testing)** is the development floor: tests, benchmarks, verification tooling, design and decision records. It is where claims are checked and where development happens.
+- **`main`** is the source: the cockpit, server, engine, guardian, shared contracts, scripts, and documentation, plus the tests, benchmarks, verification tooling, design and decision records. It is where claims are checked and where development happens.
+- **[`product`]({{ site.repository_url }}/tree/product)** is the shipped tree, projected from `main` by the promotion tooling after each land, never hand-edited. Releases are tagged on it. It is what you clone (`git clone -b product`) and run.
 
-The product branch is computed from the development branch by the promotion tooling, not hand-edited. Keeping the test inventory and history out of the product tree keeps the shipped tree smaller and makes the provenance of a change inspectable. It also means a fresh clone of the product does **not** contain the full prevention suite.
+Keeping the test inventory and history out of the product tree keeps the shipped tree smaller, and each product commit names the `main` commit it was projected from. It also means a clone of `product` does **not** contain the full prevention suite.
 
 ## What happens to my files? Can it delete them?
 
 Tools operate inside the selected project. File effects go through the transactional editor and are recorded; edits can be rolled back. `execute_command` runs with the project as its confinement root on Linux. Deleting a project from the harness removes it from the harness database only — it does not delete files from disk.
 
-From chat, committing is a human action: the chat tool surface exposes `git_commit`, but it returns a governance blocker, and the other chat git tools are read-only. The engine runtime's own git tools are a separate surface and can commit. That is deliberate: an agent that can rewrite history is a different risk class.
+The web chat executor's named `git_commit` tool returns a governance blocker. The engine runtime's separate Git-tool implementation includes a commit handler. Shell commands follow their configured permissions and confinement.
 
 That does not make the preview safe. A shell command can still do damage inside the project, the editor can overwrite content, and there is no data-loss guarantee. Use a disposable copy, keep a clean git state, and do not rely on undo as a backup.
 

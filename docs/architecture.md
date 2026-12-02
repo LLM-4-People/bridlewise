@@ -19,8 +19,8 @@ Nothing in this document is a claim of production readiness. The engine is pre-a
 
 ## The shape
 
-<figure class="system-figure">
-  <img src="{{ '/assets/architecture.svg' | relative_url }}" alt="Bridlewise architecture: the cockpit calls a loopback server over HTTP and SSE; the server owns SQLite and the run and tool executors; the engine owns agents, tools, intelligence, and memory and reaches the project through the Landlock guardian; the engine calls the configured provider; keys live in a key home outside the checkout.">
+<figure class="system-figure" tabindex="0">
+  {% include figures/architecture.svg %}
   <figcaption>The local shape. The provider is the one intentional egress; the key home is outside every checkout.</figcaption>
 </figure>
 
@@ -39,7 +39,7 @@ The browser never calls a model provider. It calls the server; the server calls 
 | Lifecycle scripts | `scripts/` | `sd.mjs` start/stop/restart/status, dev orchestration, database-key operations, probes. |
 | Static shell | `public/` | PWA manifest, service worker, icons. |
 
-Each domain folder has its own README. The product root's [README](https://github.com/LLM-4-People/bridlewise#readme) is the map; this page is the shape.
+Each domain folder has its own README. The product root's [README]({{ site.repository_url }}#readme) is the map; this page is the shape.
 
 ## The life of a run
 
@@ -103,7 +103,7 @@ This is an architectural preference with a cost: the projection layer is complex
 
 Intelligence is served from `engine/src/intelligence/` through `server/intelligence/`. Tree-sitter parses source; the engine builds repository maps, symbol indexes, dependency graphs (including cycles), data-flow views, reuse candidates, and AST-accurate slices. The model asks for a symbol or a dependency edge instead of receiving a grep dump.
 
-The editor is one unified `edit` tool. It supports replace, insert, delete, and create through an exact old-string/new-string match, plans and validates the change, and can roll back. The cockpit renders the resulting diff as an effect beat. There is no autonomous commit from chat: the chat tool surface exposes `git_commit`, but it returns a governance blocker. The engine runtime's own git tools (`engine/src/runtime/git-tools.ts`) are a separate surface and can commit.
+The editor is one unified `edit` tool. It supports replace, insert, delete, and create through an exact old-string/new-string match, plans and validates the change, and can roll back. The cockpit renders the resulting diff as an effect beat. The web chat executor's named `git_commit` tool returns a governance blocker. The engine runtime's separate Git-tool implementation (`engine/src/runtime/git-tools.ts`) includes a commit handler.
 
 ## Confinement
 
@@ -121,9 +121,9 @@ That state is the reason for the warning at the top of this site. Architecture c
 
 ## Shipping
 
-Development happens on the `testing` branch of [`bridlewise-testing`](https://github.com/LLM-4-People/bridlewise-testing). The public product tree (`main` of [`bridlewise`](https://github.com/LLM-4-People/bridlewise)) is a projection of the development branch, computed by the promotion tooling, not a hand-edited fork. The promotion builds a candidate tree, runs its gates, commits the exact tree, and fast-forwards the product checkout. The public product tree is a sanitized snapshot; the development floor carries the full test and design record.
+Development happens on `main` of [`bridlewise`]({{ site.repository_url }}). The product tree (the `product` branch of the same repository) is a projection of `main`, computed by the promotion tooling, not a hand-edited fork: each product commit names the `main` commit it was projected from, and recomputing the projection from that commit gives the same tree. Releases are tagged on `product`; `main` carries the full test and design record.
 
-For contributors, this has a practical consequence: a change belongs on the testing floor with its tests and evidence, then travels through promotion. The process guide lives in the testing repository.
+For contributors, this has a practical consequence: a change lands on `main` through a pull request with its tests and evidence, then travels through promotion. The process guide is [CONTRIBUTING.md](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/../CONTRIBUTING.md).
 
 ## What this architecture does not claim
 
