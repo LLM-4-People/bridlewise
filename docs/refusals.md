@@ -3,6 +3,7 @@ layout: default
 title: Refusal reference
 description: Look up a model provider setup refusal, its cause, and the action that clears it.
 permalink: /refusals/
+search_content: true
 ---
 
 # Refusal reference

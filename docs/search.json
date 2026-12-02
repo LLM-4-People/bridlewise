@@ -4,5 +4,16 @@ permalink: /search.json
 sitemap: false
 ---
 [
-{% assign pages = site.pages | sort: "url" %}{% for p in pages %}{% if p.title and p.url != "/search.json" and p.url != "/404.html" %}{"title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"description":{{ p.description | default: "" | jsonify }}}{% unless forloop.last %},{% endunless %}{% endif %}{% endfor %}
+{%- assign pages = site.pages | sort: "url" -%}
+{%- assign separator = "" -%}
+{%- for p in pages -%}
+  {%- if p.title and p.url != "/search.json" and p.url != "/404.html" -%}
+    {{ separator }}{"title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"description":{{ p.description | default: "" | jsonify }}
+    {%- if p.search_content -%}
+      ,"content":{{ p.content | markdownify | strip_html | normalize_whitespace | jsonify }}
+    {%- endif -%}
+    }
+    {%- assign separator = "," -%}
+  {%- endif -%}
+{%- endfor -%}
 ]
