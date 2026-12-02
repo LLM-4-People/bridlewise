@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -126,4 +127,47 @@ test("projected floor links follow the checked-out repository's published site a
   }
   write(floor, identityPath, JSON.stringify({ ...identity, fullName: current.preview.fullName }));
   assert.throws(() => sync("--check"), /declared development repository/u);
+});
+
+test("a renamed demo checkout verifies the repository recorded at the pinned commit", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "guided-demo-origin-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  function write(path, content) {
+    const target = join(directory, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  }
+  for (const path of ["scripts/guided-demo.mjs", "scripts/repository-coordinates.mjs"]) {
+    write(path, readFileSync(join(root, path)));
+  }
+  const renamed = { ...declaration, preview: "archived-preview", development: "renamed-development" };
+  const { preview, development } = repositoryCoordinates(renamed);
+  write(declarationPath, JSON.stringify(renamed));
+  const pin = { sourceRepository: "fixture/historical-name", commit: "a".repeat(40), path: "/demo/" };
+  write("docs/_data/guided_demo.json", JSON.stringify(pin));
+  const output = join(directory, "outputs");
+  function run(mode) {
+    return execFileSync(process.execPath, ["scripts/guided-demo.mjs", mode], {
+      cwd: directory, env: { ...process.env, GITHUB_OUTPUT: output }, stdio: "pipe",
+    });
+  }
+  run("inputs");
+  const inputs = readFileSync(output, "utf8").split("\n");
+  assert.ok(inputs.includes("repository=" + development.fullName));
+  assert.ok(inputs.includes("commit=" + pin.commit));
+  const fixture = "{}";
+  const manifest = {
+    source: { repository: pin.sourceRepository, commit: pin.commit, dirty: false },
+    entry: "index.html", connections: "none",
+    fixture: { path: "public-replay.json", sha256: createHash("sha256").update(fixture).digest("hex") },
+  };
+  write("docs/demo/public-replay.json", fixture);
+  write("docs/demo/replay-manifest.json", JSON.stringify(manifest));
+  write("docs/demo/module-manifest.json", JSON.stringify({ "index.html": { isEntry: true, file: "assets/demo.js" } }));
+  write("docs/demo/assets/demo.js", "");
+  write("docs/demo/index.html", '<script src="' + preview.basePath + '/demo/assets/demo.js"></script>');
+  run("verify");
+  manifest.source.repository = development.fullName;
+  write("docs/demo/replay-manifest.json", JSON.stringify(manifest));
+  assert.throws(() => run("verify"), /selected clean source and fixture/u);
 });
