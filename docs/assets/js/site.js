@@ -193,7 +193,7 @@
       filtered = source.slice(0, 8);
     } else {
       filtered = source.filter(function (entry) {
-        return (entry.title + " " + (entry.description || "")).toLowerCase().indexOf(query) !== -1;
+        return (entry.title + " " + (entry.description || "") + " " + (entry.content || "")).toLowerCase().indexOf(query) !== -1;
       }).slice(0, 20);
     }
     active = 0;
