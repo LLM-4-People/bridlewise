@@ -233,6 +233,7 @@ The public product branch is `main`. The private development history is not publ
 | [Security and limits](https://llm-4-people.github.io/bridlewise/security/) | Threat model, key handling, Landlock, redaction, and what is not protected |
 | [Design](https://llm-4-people.github.io/bridlewise/design/) | The cockpit's principles, surfaces, tokens, and accessibility rules |
 | [CLI reference](https://llm-4-people.github.io/bridlewise/cli/) | The CLI, dev lifecycle, ledger inspection, and guardian tools |
+| [Refusal reference](docs/refusals.md) | Model provider setup codes, their remedies, and how to reproduce them |
 | [Testing](https://llm-4-people.github.io/bridlewise/testing/) | The public smoke suite, the development floor, and how to add a test |
 | [Building on the harness](https://llm-4-people.github.io/bridlewise/extending/) | Blocks, tools, providers, MCP, embedding, and quality packs |
 | [Shipping and releases](https://llm-4-people.github.io/bridlewise/shipping/) | Build outputs, verification, release assets, and rollback |

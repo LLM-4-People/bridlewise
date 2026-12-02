@@ -46,6 +46,8 @@ Output defaults to JSON. `harness` verbs also accept `--text` for a human-readab
 {"error":"no_harness_subcommand","message":"a harness subcommand is required (…)"}
 ```
 
+For model provider setup errors, look up the code in the [refusal reference](refusals.md).
+
 ## `preflight`
 
 ```bash
