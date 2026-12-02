@@ -30,14 +30,14 @@
     "nanostores": "^1.4.1",
     "tree-sitter-wasms": "^0.1.13",
     "web-tree-sitter": "^0.22.6",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "@types/node": "^24.13.3",
     "svelte": "^5.56.7",
     "typescript": "^7.0.2",
-    "vite": "^8.1.5"
+    "vite": "^8.3.5"
   },
   "license": "AGPL-3.0-only",
   "repository": {

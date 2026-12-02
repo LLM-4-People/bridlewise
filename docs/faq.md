@@ -66,7 +66,7 @@ Keeping the test inventory and history out of the product tree keeps the shipped
 
 Tools operate inside the selected project. File effects go through the transactional editor and are recorded; edits can be rolled back. `execute_command` runs with the project as its confinement root on Linux. Deleting a project from the harness removes it from the harness database only — it does not delete files from disk.
 
-The web chat executor's named `git_commit` tool returns a governance blocker. The engine runtime's separate Git-tool implementation includes a commit handler. Shell commands follow their configured permissions and confinement.
+Committing is a human action. `git_commit` is exposed but returns a governance blocker; the other git tools are read-only. That is deliberate: an agent that can rewrite history is a different risk class.
 
 That does not make the preview safe. A shell command can still do damage inside the project, the editor can overwrite content, and there is no data-loss guarantee. Use a disposable copy, keep a clean git state, and do not rely on undo as a backup.
 
