@@ -21,6 +21,7 @@ The server checks the saved providers for the signed-in account before sending a
 | `model_not_chosen` | The run has no selected model and the account has no default. | No model was chosen for this run and no default model is saved. Pick a model for this conversation, or set a default one in Settings. |
 | `model_not_configured` | The selected model is absent from all saved providers. | The model "other-model" is not served by any provider you have saved. Either pick a model one of your providers serves, or add "other-model" to a provider. Open Settings and add a model provider: a name for it, the address of its API, your API key, and at least one model name it serves. |
 | `provider_key_missing` | The selected model belongs to a provider with no saved key. | The provider "example" has no API key saved, so its requests would be rejected before they reached the model. Open Settings and give "example" its API key. |
+
 <!-- END GENERATED: provider setup refusals -->
 
 Each entry is a `ProviderNotConfiguredError` from `server/kernel/errors.ts`. Its `code` and `message` are the strings shown above. All four carry numeric `statusCode: 428` and boolean `retryable: false`. For an empty account, the run-start HTTP route returns status `200` and puts the refusal in `refusal.code`, `refusal.message`, and `refusal.status` in the response body. A `428` there means the user must finish setup. Repeating the request with the same settings leaves the refusal in place.
