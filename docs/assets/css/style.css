@@ -368,17 +368,50 @@ html:not(.js) .theme-toggle {
   color: var(--beam);
 }
 
-.hero {
-  padding-block: clamp(52px, 8vw, 104px) 10px;
+.hero-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: var(--gutter);
+  padding-block: var(--gutter) 10px;
 }
 
-.hero h1 {
-  margin: 0 0 22px;
-  font-size: clamp(46px, 8.2vw, 92px);
+.hero-demo h1 {
+  margin: 0 0 18px;
+  font-size: clamp(38px, 4.8vw, 68px);
   font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 0.98;
-  max-width: 22ch;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.hero-intro,
+.hero-workspace {
+  min-width: 0;
+}
+
+.hero-workspace {
+  border-top: 2px solid var(--beam);
+}
+
+.hero-demo-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--bg);
+}
+
+html:not(.js) .hero-demo-frame { display: none; }
+
+.hero-links {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .hero-demo { grid-template-columns: minmax(0, 1fr); }
+  .hero-demo h1 { font-size: clamp(32px, 7.6vw, 42px); }
 }
 
 .lede {
@@ -431,32 +464,6 @@ html:not(.js) .theme-toggle {
   background: var(--beam);
 }
 
-.hero-note {
-  margin: 22px 0 0;
-  color: var(--ink-3);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.045em;
-}
-
-.hero-figure {
-  margin: 46px 0 0;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.22);
-}
-
-.hero-figure img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: var(--code-bg);
-  border-radius: 2px;
-}
-
-.hero-figure figcaption,
 .screenshot figcaption,
 .system-figure figcaption {
   padding: 12px 5px 4px;
@@ -1123,21 +1130,8 @@ html:not(.js) .theme-toggle {
     font-size: 14px;
   }
 
-  .hero {
-    padding-top: 44px;
-  }
-
-  .hero h1 {
-    font-size: clamp(42px, 12vw, 62px);
-  }
-
   .lede {
     font-size: 17.5px;
-  }
-
-  .hero-figure {
-    margin-top: 32px;
-    padding: 5px;
   }
 
   .feature-grid,
@@ -1238,7 +1232,6 @@ html:not(.js) .theme-toggle {
   .site-header,
   .site-footer,
   .actions,
-  .hero-figure figcaption,
   .screenshot figcaption {
     display: none !important;
   }
