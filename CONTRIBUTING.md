@@ -5,22 +5,28 @@ Thank you for looking at the machinery. Bridlewise is an experimental, pre-1.0 p
 > [!WARNING]
 > Do not use Bridlewise on sensitive, proprietary, regulated, or production codebases. Run it against disposable copies. Never include real credentials, private source, or personal data in an issue, test fixture, screenshot, or pull request.
 
-## Repository layout
+## Where to open your pull request
 
-| Repository | Purpose |
-|---|---|
-| [`bridlewise`](https://github.com/LLM-4-People/bridlewise) | Product: Svelte cockpit, loopback server, engine, guardian, shared contracts, public docs |
-| [`bridlewise-testing`](https://github.com/LLM-4-People/bridlewise-testing) | Development floor: tests, benchmarks, curated design records, verification |
+The preview publishes a curated copy of the engine, server, cockpit and shared documentation. To change any of those, follow [Your first contribution on the development floor][development-guide] to fork the development repository and open your pull request there.
 
-The product repository is a curated projection. The testing repository carries the larger development surface and is intentionally noisier.
+For a change specific to this preview, such as its [Pages home page](docs/index.md), fork this repository and open your pull request against its `main` branch.
 
-## Development setup
+[development-guide]: https://github.com/LLM-4-People/bridlewise-testing/blob/main/CONTRIBUTING.md#your-first-contribution
+
+The preview and development repository names and the shared workflow commit are maintained in
+[`.github/repository-coordinates.json`](.github/repository-coordinates.json). After a coordinated
+rename or pin update, run `node scripts/repository-coordinates.mjs --write` and review the
+generated workflow calls, Pages settings and package metadata. Run the same command with
+`--check` to check for drift. The public test suite also checks these files. Optional
+`previewSite` and `developmentSite` URLs select a custom HTTPS origin and base path for each site.
+
+## Set up the preview locally
 
 Requirements: Linux (Landlock is Linux-only), Node `>=24.18.0 <25.0.0`, npm, Git, and optionally a C compiler for the guardian.
 
+Run these commands from the root of your local preview checkout.
+
 ```bash
-git clone https://github.com/LLM-4-People/bridlewise.git
-cd bridlewise
 npm ci
 npm --prefix engine ci
 chmod 600 engine/bridlewise.config.json

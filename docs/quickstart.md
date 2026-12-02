@@ -28,7 +28,7 @@ npm --version
 
 ## Prefer a prepared workspace?
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/LLM-4-People/bridlewise?quickstart=1)
+[Open in GitHub Codespaces](https://codespaces.new/{{ site.product_repository }}?quickstart=1)
 
 The dev container installs both lockfiles, builds the guardian's native
 dependencies, forwards ports `5173` and `5174`, and still runs the cockpit on
@@ -42,7 +42,7 @@ your GitHub plan's included quota; it is not a free hosted deployment.
 From the repository root:
 
 ```bash
-git clone https://github.com/LLM-4-People/bridlewise.git
+git clone {{ site.repository_url }}.git
 cd bridlewise
 
 npm ci
@@ -179,7 +179,7 @@ npm run typecheck
 (cd engine && npm run typecheck)
 ```
 
-The product tree exposes type checks, not the full prevention suite. The complete test inventory, benchmarks, and verification tooling live in [`bridlewise-testing`](https://github.com/LLM-4-People/bridlewise-testing). The engine's `preflight` is an integrity receipt:
+The product tree exposes type checks, not the full prevention suite. The complete test inventory, benchmarks, and verification tooling live on [`main`]({{ site.repository_url }}). The engine's `preflight` is an integrity receipt:
 
 ```bash
 (cd engine && node src/cli.ts preflight)
@@ -192,4 +192,4 @@ It reports `harnessReady: false` while the governance gate is open. That is the 
 - [Architecture]({{ '/architecture/' | relative_url }}) — how the pieces fit and where the trust boundary is.
 - [Security and limits]({{ '/security/' | relative_url }}) — what is protected, what is not, and how to report a vulnerability.
 - [Design]({{ '/design/' | relative_url }}) — the cockpit's surfaces, tokens, and accessibility rules.
-- [FAQ]({{ '/faq/' | relative_url }}) — readiness, providers, licensing, and the two repositories.
+- [FAQ]({{ '/faq/' | relative_url }}) — readiness, providers, licensing, and the `main` and `product` branches.

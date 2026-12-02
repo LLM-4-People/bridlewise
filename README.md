@@ -197,7 +197,7 @@ Bridlewise is **pre-1.0 and pre-admission**. The engine's preflight is an integr
 Known limits, stated plainly:
 
 - **No security audit.** No third-party review, no penetration test, no certification. The threat model is in [Security and limits](https://llm-4-people.github.io/bridlewise/security/).
-- **No OS-signed installer and no hosted demo.** Build from source, or inspect the preview releases. From `v0.0.2-preview`, assets carry SPDX SBOMs and a GitHub build-provenance attestation; that is not an OS signature, a reproducible-build proof, or a security audit. There are no installers or hosted accounts.
+- **No OS-signed installer.** [Explore the synthetic run in your browser](https://llm-4-people.github.io/bridlewise/run/). To run your own tasks, build Bridlewise from source and configure a model provider. You can also inspect the preview releases. From `v0.0.2-preview`, assets carry SPDX SBOMs and a GitHub build-provenance attestation; that is not an OS signature, a reproducible-build proof, or a security audit. There are no installers or hosted accounts.
 - **Linux-first.** Landlock confinement is a Linux feature. WSL2 support depends on the host kernel and Landlock ABI; when unavailable, the guardian fails closed. Native Linux is the supported path today.
 - **Not multi-tenant hardened.** Multiple local users are modeled, but isolation between mutually distrusting tenants has not been audited.
 - **No audit guarantee.** The timeline is append-only at the application layer and locally hash-chained, but it is not a cryptographically signed, tamper-evident compliance log.
