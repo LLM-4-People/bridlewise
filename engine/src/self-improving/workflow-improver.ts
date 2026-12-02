@@ -14,8 +14,9 @@
  * 9. unbatched_calls — many small calls that could be one big call.
  * 10. low_cache_hit_rate — search cache hit rate is low.
  *
- * Improvements are EITHER auto-applied (if `safe: true` AND the action is
- * whitelisted) OR surfaced as a recommendation to the user.
+ * Every finding remains a recommendation. A safety classification does not
+ * establish that an action was approved or applied; this analyzer invokes
+ * no improvement actuator.
  */
 
 import {
@@ -31,7 +32,7 @@ import {
 import { canonicalHash } from "../kernel/integrity.ts";
 import { InputError } from "../kernel/errors.ts";
 
-/** Whitelisted safe actions (auto-applied). */
+/** Actions classified as safe suggestions, not application authority. */
 export const SAFE_ACTIONS: ReadonlySet<string> = new Set([
   "add_cache",
   "add_shortcut",
@@ -52,7 +53,7 @@ export interface InefficiencyFinding {
   occurrences: number;
   /** The suggested improvement (deterministic). */
   suggestion: string;
-  /** Whether the action is whitelisted as safe. */
+  /** Whether the suggested action is classified as safe. */
   safe: boolean;
 }
 
@@ -264,21 +265,18 @@ export function findingToImprovement(
 }
 
 /**
- * Apply safe improvements automatically. Returns the list of applied
- * improvements (those with safe=true). Unsafe improvements are returned
- * as recommendations for the user.
+ * Project findings into recommendations. The historical function name and
+ * result fields remain compatible, but no action is executed here, so the
+ * applied list is empty regardless of the safety classification.
  */
 export function applyImprovements(
   findings: readonly InefficiencyFinding[],
   round: number,
   source: string,
 ): { applied: Improvement[]; recommended: Improvement[] } {
-  const applied: Improvement[] = [];
   const recommended: Improvement[] = [];
-  for (const f of findings) {
-    const imp = findingToImprovement(f, round, source);
-    if (f.safe) applied.push(imp);
-    else recommended.push(imp);
+  for (const finding of findings) {
+    recommended.push(findingToImprovement(finding, round, source));
   }
-  return { applied, recommended };
+  return { applied: [], recommended };
 }
