@@ -364,34 +364,49 @@ html:not(.js) .theme-toggle {
   background: var(--beam);
 }
 
-.beam-text {
-  color: var(--beam);
-}
-
 .hero-demo {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  grid-template-areas: "intro workspace" "links workspace";
+  grid-template-rows: auto 1fr;
   align-items: start;
-  gap: var(--gutter);
-  padding-block: var(--gutter) 10px;
+  column-gap: var(--gutter);
+  row-gap: 26px;
+  padding-block: clamp(32px, 5vw, 76px) 24px;
 }
 
 .hero-demo h1 {
-  margin: 0 0 18px;
-  font-size: clamp(38px, 4.8vw, 68px);
+  margin: 0;
+  font-size: clamp(56px, 6.2vw, 96px);
   font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-  text-wrap: balance;
+  letter-spacing: -0.07em;
+  line-height: 0.98;
 }
 
-.hero-intro,
-.hero-workspace {
+.hero-demo h1 em {
+  display: block;
+  color: var(--beam);
+  font-family: "Baskervville", Georgia, serif;
+  font-weight: normal;
+  letter-spacing: -0.055em;
+}
+
+.hero-intro {
+  grid-area: intro;
+  align-self: end;
   min-width: 0;
 }
 
+.hero-intro .lede {
+  max-width: 25ch;
+  margin-block-start: 24px;
+  font-size: clamp(17px, 1.6vw, 22px);
+  line-height: 1.4;
+}
+
 .hero-workspace {
-  border-top: 2px solid var(--beam);
+  grid-area: workspace;
+  min-width: 0;
 }
 
 .hero-demo-frame {
@@ -405,14 +420,39 @@ html:not(.js) .hero-demo-frame { display: none; }
 html:not(.js):has(#setup-options) .site-header { position: static; }
 
 .hero-links {
-  margin: 16px 0 0;
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  align-items: start;
+}
+
+.hero-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.hero-links a:hover,
+.hero-links a:focus-visible {
+  color: var(--beam);
 }
 
 @media (max-width: 760px) {
-  .hero-demo { grid-template-columns: minmax(0, 1fr); }
-  .hero-demo h1 { font-size: clamp(32px, 7.6vw, 42px); }
+  .hero-demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "workspace" "links";
+    grid-template-rows: auto;
+    row-gap: 18px;
+    padding-block: 20px 12px;
+  }
+  .hero-demo h1 { font-size: clamp(36px, 8vw, 56px); }
+  .hero-demo h1 em { display: inline; }
+  .hero-intro .lede { max-width: none; margin-block-start: 7px; font-size: 16px; }
 }
 
 .lede {
