@@ -6,21 +6,17 @@ permalink: /
 page_class: home
 ---
 
-<section class="hero">
-  <p class="eyebrow">Developer preview <span class="dot" aria-hidden="true"></span> Pre-admission <span class="dot" aria-hidden="true"></span> AGPL-3.0</p>
-  <h1>Every run, recorded.<br><span class="beam-text">Every tool, governed.</span></h1>
-  <p class="lede">Bridlewise is a coding cockpit you run on your own machine. A conversation becomes a run: a recorded causal stream of model turns, tool calls, file effects, checks, and findings — with the tool surface gated before and during execution. The repository is its flight recorder.</p>
-  <div class="actions">
-    <a class="button primary" href="{{ site.data.guided_demo.path | relative_url }}">Try the guided coding demo</a>
-    <a class="button" href="{{ '/quickstart/' | relative_url }}">Install locally</a>
-    <a class="button" href="https://github.com/LLM-4-People/bridlewise">Read the source</a>
+<section class="hero hero-demo">
+  <div class="hero-intro">
+    <h1>Every run, recorded.<br><span class="beam-text">Every tool, governed.</span></h1>
+    <p class="lede">Bridlewise is a coding cockpit you run locally. Try a recorded task: inspect the fix, read its test result, and see which edit the workspace refused.</p>
   </div>
-  <p class="hero-note">Follow a recorded code fix from a failing check to a passing one, or <a href="{{ '/run/' | relative_url }}">explore the original run timeline</a>. To edit your own files, install Bridlewise locally and start with a disposable copy.</p>
 
-  <figure class="hero-figure">
-    <img src="{{ '/assets/hero.png' | relative_url }}" alt="The Bridlewise cockpit: a run rendered as a causal stream of turns, tool calls, file effects, checks, and findings">
-    <figcaption>A recorded run in the cockpit: causal beats, the tool surface, and the composer.</figcaption>
-  </figure>
+  <div class="hero-workspace">
+    <iframe class="hero-demo-frame" title="Try the guided Bridlewise example" src="{{ site.data.guided_demo.path | relative_url }}?view=embedded" height="544" data-demo-presentation="bridlewise-presentation-v1" loading="eager"></iframe>
+    <noscript><p>Enable JavaScript to step through the example, or <a href="{{ '/quickstart/' | relative_url }}">read the Quickstart</a>.</p></noscript>
+    <p class="hero-links"><a href="{{ site.data.guided_demo.path | relative_url }}">Open the example on its own</a> or <a href="{{ '/run/' | relative_url }}">explore the original run timeline</a>.</p>
+  </div>
 </section>
 
 <section class="section">

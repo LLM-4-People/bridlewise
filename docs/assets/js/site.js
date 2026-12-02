@@ -10,11 +10,54 @@
   var navLabel = document.querySelector(".nav-toggle-label");
   var body = document.body;
 
+  var demoFrame = document.querySelector("iframe[data-demo-presentation]");
+  var demoReady = false;
+
+  function paintDemoTheme() {
+    if (demoFrame && demoFrame.contentWindow) {
+      demoFrame.contentWindow.postMessage({
+        channel: demoFrame.dataset.demoPresentation,
+        theme: currentTheme()
+      }, window.location.origin);
+    }
+  }
+
+  if (demoFrame) {
+    // Native focus inside the frame scrolls the parent document too. Keep the
+    // actual sticky header out of the space where the next record is revealed.
+    var header = document.querySelector(".site-header");
+    if (header) {
+      new ResizeObserver(function () {
+        root.style.scrollPaddingBlockStart = Math.ceil(header.getBoundingClientRect().height) + "px";
+      }).observe(header);
+    }
+
+    // The embedded replay reports its natural height after mounting and on every step.
+    demoFrame.addEventListener("load", function () {
+      demoReady = false;
+      paintDemoTheme();
+    });
+    window.addEventListener("message", function (event) {
+      var message = event.data;
+      if (event.origin !== window.location.origin || event.source !== demoFrame.contentWindow
+        || !message || typeof message !== "object" || Array.isArray(message) || Object.keys(message).length !== 2
+        || !Object.hasOwn(message, "height") || !Object.hasOwn(message, "channel")
+        || message.channel !== demoFrame.dataset.demoPresentation
+        || !Number.isSafeInteger(message.height) || message.height <= 0) return;
+      if (!demoReady) {
+        demoReady = true;
+        paintDemoTheme();
+      }
+      if (demoFrame.height !== String(message.height)) demoFrame.height = String(message.height);
+    });
+  }
+
   function currentTheme() {
     return root.dataset.theme === "logbook" ? "logbook" : "carbon";
   }
 
   function paintThemeControls() {
+    paintDemoTheme();
     if (!themeButton) return;
     var next = currentTheme() === "logbook" ? "carbon" : "logbook";
     var nextName = next === "logbook" ? "logbook" : "carbon";
