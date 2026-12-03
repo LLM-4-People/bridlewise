@@ -1,53 +1,52 @@
 # Products and surfaces
 
-Bridlewise is one harness split across two public repositories. This page lists what actually ships, where it lives, and how mature it is. "Shipped" means the code is in the product tree; it does **not** mean production-ready.
+Bridlewise is a local development harness. The [quickstart](https://llm-4-people.github.io/bridlewise/quickstart/)
+shows how to run the developer preview from a source checkout. To explore the
+cockpit first, open the [guided replay](https://llm-4-people.github.io/bridlewise/run-preview/).
 
-Status vocabulary:
+<a name="product-repository--bridlewise"></a>
 
-- **Developer preview** — runs, is exercised, and can change without migration promises.
-- **Pre-admission** — implemented, but the engine's governance gate has not admitted the capability; `harnessReady` is `false`.
-- **Linux-only** — the code path depends on Linux Landlock.
-- **Draft** — documentation or content that has not been published as final.
-- **Active development** — lives in the testing repository and changes continuously.
+## Product repository
 
-## Product repository — `bridlewise`
+| Component | Location | What it does |
+|---|---|---|
+| Cockpit | [`src/cockpit/`](src/cockpit/) | Flow shows run events, Sweep shows activity over time, and Desk shows the context and tool settings for the next turn. Horizon shows status across these views. |
+| Client data and state | [`src/data/`](src/data/), [`src/state/`](src/state/) | Connects the cockpit to the local server and keeps the interface up to date. |
+| Server | [`server/`](server/) | Handles accounts, sessions, event streams and tool requests over loopback. |
+| Engine | [`engine/`](engine/README.md) | Contains agents, providers, editing and verification. Its preflight receipt reports `harnessReady: false` while interactive capabilities await admission. |
+| Guardian | [`engine/guardian/`](engine/guardian/README.md) | Applies Linux Landlock restrictions to a child process and its descendants. Build the native executable on Linux. |
+| Shared contracts | [`shared/`](shared/) | Defines routes, types and request schemas used by the client and server. |
+| Local services | [`scripts/sd.mjs`](scripts/sd.mjs) | Starts, stops and restarts the development services and reports their status. |
+| Static files | [`public/`](public/) | Contains the app manifest, service worker and icons. |
+| Documentation | [`docs/`](docs/) | Contains the guides and the Jekyll site published on GitHub Pages. |
 
-| Surface | Path | What it is | Status |
-|---|---|---|---|
-| **Cockpit** | `src/cockpit/` | The Svelte 5 run surface: FLOW, SWEEP, DESK, HORIZON, and the summoned rooms (Switch, Custody, Instruments, Settings, Editor). Renders typed beats and exposes their verbs. | Developer preview |
-| **Client data layer** | `src/data/`, `src/state/` | Broker, ledger, connection, absence handling, and the nanostores that hold reactive UI state. | Developer preview |
-| **Server** | `server/` | The loopback HTTP+SSE trust boundary: auth, sessions, CSRF, rate limits, routing, runs, tool dispatch, providers, redaction, SQLite. | Developer preview; not audited |
-| **Engine** | `engine/` | Provider-neutral harness core: agents, tools, transactional editor, code intelligence, quality, memory, privacy, safety, timeline, forensics, MCP. | Pre-admission; interactive capabilities gated |
-| **Guardian** | `engine/guardian/` | Frozen C binary that applies a Linux Landlock ruleset and execs the payload; also the process supervisor. | Implemented; Linux-only; requires a native build |
-| **Shared contracts** | `shared/` | Routes, types, input schemas, UI schema, error codes, and block/module declarations imported by both sides. | Implemented; the wire contract owner |
-| **Lifecycle scripts** | `scripts/` | `sd.mjs` start/stop/restart/status, dev orchestration, database-key operations, and correctness probes. | Implemented for development |
-| **Static shell** | `public/` | PWA manifest, service worker, and icons served at the origin root. | Implemented |
-| **Git hooks** | development-floor `.githooks/` | The commit/reference hooks used by the development floor. The public product snapshot uses GitHub Actions for its gates. | Development-floor tooling |
-| **Documentation site** | `docs/` | This Jekyll site: landing copy, quickstart, architecture, security, design, roadmap, FAQ, CLI, testing, and shipping pages. | Developer preview; published via GitHub Pages |
-| **Root README** | `README.md` | The product map: what the system is, how the parts fit, and where each concern lives. | Current for the preview |
+The [cockpit rooms](src/cockpit/rooms/) open Switch, Custody, Instruments,
+Settings and Editor.
 
-## Development floor — `bridlewise-testing`
+<a name="development-floor--bridlewise-testing"></a>
 
-The testing repository is not a second product. It is where the product is tested, measured, and decided.
+## Development repository
 
-| Surface | Path (in `bridlewise-testing`) | What it is | Status |
-|---|---|---|---|
-| **Prevention suite** | `tests/prevention/` | Mechanical guards for invariants and failure classes: routing, ownership, tokens, decisions, docs liveness, and more. | Active development |
-| **Test suites** | `tests/`, `engine/test/` | Unit, integration, live, and end-to-end coverage for the product and engine. | Active development |
-| **Benchmarks** | `bench/`, `engine/src/performance/` | Performance and scale measurement, including the large-codebase corpus path. | Active development; corpus fetched separately |
-| **Design records** | `docs/design/` | The cockpit redesign, audits, cutover plans, and performance diagnosis. | Curated record |
-| **Decision log** | `docs/decisions/` | One file per decision in force, indexed and checked; cited by id across the project. | Generated index, checked |
-| **Contribution guide** | `CONTRIBUTING.md`, `docs/testing.md` | Setup, test layers, evidence expectations, and the PR workflow. | Current for contributors |
-| **Verification tooling** | `engine/scripts/verification/`, `traceability/` | Hash bindings, requirement registry, traceability projections, and the checks that compare them. | Active development |
-| **Promotion profiles** | `promotion/` | Maintainer projection metadata from the development floor to the product tree. Not a public release process. | Development-floor tooling |
+The [development repository](https://github.com/LLM-4-People/bridlewise-testing)
+holds the product and engine test suites in `tests/` and `engine/test/`,
+benchmarks in `bench/`, and design and decision records in `docs/design/` and
+`docs/decisions/`. The [promotion profile](https://github.com/LLM-4-People/bridlewise-testing/blob/main/promotion/main-to-product.json)
+describes which development files the projection selects. For the contributor
+workflow and current checks, see [Contributing](CONTRIBUTING.md).
 
-## Not shipped
+<a name="not-shipped"></a>
 
-There is no hosted service, no cloud execution, no desktop app, no IDE extension, no installer, no container image, and no signed binary. The product is a source checkout you run locally. If a page or a person offers a hosted Bridlewise account or a binary release today, it is not from this project.
+## Preview releases
+
+The [published prereleases](https://github.com/LLM-4-People/bridlewise/releases)
+include source archives, built cockpit assets, an engine JavaScript bundle
+and SHA-256 checksums. See the [shipping guide](docs/shipping.md#build-outputs)
+for the build outputs and the [security policy](SECURITY.md) before choosing
+a repository for a trial. The guided replay runs in the browser. Your own tasks run on your machine
+with the provider you configure. Bridlewise does not offer a hosted account
+or a managed execution service.
 
 ## Repository links
 
-- [`bridlewise`](https://github.com/LLM-4-People/bridlewise) — product, branch `main`.
-- [`bridlewise-testing`](https://github.com/LLM-4-People/bridlewise-testing) — development floor, branch `main`.
-
-The public product tree is a sanitized, curated projection of the development floor. The private promotion tooling builds and certifies the full tree; it is not part of the public release process. See [Architecture](docs/architecture.md#shipping) and [Contributing](CONTRIBUTING.md).
+- [Product source, documentation and releases](https://github.com/LLM-4-People/bridlewise)
+- [Development source, tests and decisions](https://github.com/LLM-4-People/bridlewise-testing)
