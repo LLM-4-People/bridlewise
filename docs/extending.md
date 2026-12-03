@@ -8,7 +8,7 @@ permalink: /extending/
 # Building on the harness
 
 > [!WARNING]
-> The extension surfaces are implemented but pre-admission. They can change without notice, and they are not hardened for sensitive codebases. Read [the security model](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/security-and-limits.md) before exposing any extension to a model.
+> The extension surfaces are implemented but pre-admission. They can change without notice, and they are not hardened for sensitive codebases. Read [the security model](security.md) before exposing any extension to a model.
 
 Bridlewise is arranged so a capability is declared once and its projections follow. This page names the owners and the extension points; it is a map, not a promise of API stability.
 
@@ -188,4 +188,4 @@ Public smoke tests live in `tests/public/` and use `node:test`. The development 
 - [CLI reference](cli.md)
 - [Testing](testing.md)
 - [Architecture](architecture.md)
-- [Security model](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/security-and-limits.md)
+- [Security model](security.md)
