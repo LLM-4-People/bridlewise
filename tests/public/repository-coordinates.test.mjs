@@ -264,3 +264,77 @@ test("a renamed demo checkout verifies the repository recorded at the pinned com
   write("docs/demo/replay-manifest.json", JSON.stringify(manifest));
   assert.throws(() => run("verify"), /selected clean source and fixture/u);
 });
+
+test("Only a changed development repository or pin needs a proposed writing checkout", t => {
+  const directory = mkdtempSync(join(tmpdir(), "writing-source-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", ["-C", directory, ...args], { encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  mkdirSync(join(directory, ".github"));
+  mkdirSync(join(directory, "scripts"));
+  writeFileSync(join(directory, "scripts/check-writing.mjs"), "throw Error('Candidate selector ran');\n");
+  const commit = changes => {
+    writeFileSync(join(directory, declarationPath), JSON.stringify({ ...declaration, ...changes }));
+    git("add", "--", declarationPath, "scripts/check-writing.mjs");
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "--allow-empty", "-m", "Fixture");
+    return git("rev-parse", "HEAD");
+  };
+  const base = commit({});
+  const select = () => execFileSync(process.execPath, [join(root, "scripts/check-writing.mjs"), "--ci-source", base],
+    { cwd: directory, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const active = "base=" + base + "\nrepository=" + current.development.fullName + "\nrevision=" + declaration.writingPolicyCommit + "\n";
+  assert.equal(select(), active);
+  commit({ preview: "renamed-preview", development: declaration.development.toUpperCase() });
+  assert.equal(select(), active);
+  const next = "1".repeat(40);
+  commit({ writingPolicyCommit: next });
+  assert.equal(select(), active + "proposedUrl=" + current.development.url + "\nproposedRevision=" + next + "\n");
+  commit({ development: "renamed-development" });
+  assert.equal(select(), active + "proposedUrl=https://github.com/" + declaration.owner + "/renamed-development\nproposedRevision=" + declaration.writingPolicyCommit + "\n");
+  commit({ writingPolicyCommit: undefined });
+  assert.throws(select, /full development commit/u);
+});
+
+test("A whole-tree writing audit uses the product remote's policy on a clean or edited checkout", t => {
+  const scratch = mkdtempSync(join(tmpdir(), "writing-audit-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const product = join(scratch, "product");
+  const floor = join(scratch, "floor");
+  const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8" }).trim();
+  for (const directory of [floor, product]) {
+    mkdirSync(directory);
+    git(directory, "init", "--quiet");
+    git(directory, "config", "user.name", "Fixture");
+    git(directory, "config", "user.email", "fixture@example.invalid");
+  }
+  const entry = "engine/scripts/verification/writing-sources.ts";
+  mkdirSync(dirname(join(floor, entry)), { recursive: true });
+  writeFileSync(join(floor, entry), "console.log(JSON.stringify(process.argv.slice(2)));\n");
+  git(floor, "add", "--", entry);
+  git(floor, "commit", "--quiet", "-m", "Record arguments");
+  const selected = git(floor, "rev-parse", "HEAD");
+  mkdirSync(join(product, ".github"));
+  mkdirSync(join(product, "scripts"));
+  for (const name of ["repository-coordinates.mjs", "check-writing.mjs"]) {
+    writeFileSync(join(product, "scripts", name), readFileSync(join(root, "scripts", name)));
+  }
+  function declare(revision) {
+    writeFileSync(join(product, declarationPath), JSON.stringify({ ...declaration, writingPolicyCommit: revision }));
+    git(product, "add", "--", declarationPath, "scripts");
+    git(product, "commit", "--quiet", "-m", "Select a policy");
+    return git(product, "rev-parse", "HEAD");
+  }
+  const base = declare(selected);
+  git(product, "remote", "add", "upstream", current.preview.url);
+  git(product, "update-ref", "refs/remotes/upstream/main", base);
+  const audit = (...extra) => execFileSync(process.execPath, [join(product, "scripts/check-writing.mjs"), "--audit", "--floor", floor, ...extra],
+    { cwd: product, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  assert.deepEqual(JSON.parse(audit()), ["--root", product, "--writing-audit", base]);
+  const head = declare("1".repeat(40));
+  writeFileSync(join(product, "pending.md"), "Staged writing\n");
+  git(product, "add", "--", "pending.md");
+  assert.deepEqual(JSON.parse(audit()), ["--root", product, "--writing-audit", head]);
+  for (const extra of [["--staged"], ["--range", base + ".." + head], ["--policy-source"]]) {
+    assert.throws(() => audit(...extra), /Choose --audit/u);
+  }
+});
