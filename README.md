@@ -4,7 +4,7 @@
 
 <h1 align="center">Bridlewise</h1>
 
-<p align="center"><strong>Every run, recorded. Every tool, governed.</strong><br>
+<p align="center"><strong>Inspect a run from the first prompt to the file changes.</strong><br>
 A local-first coding cockpit for working with language models on real repositories.</p>
 
 <p align="center"><a href="https://llm-4-people.github.io/bridlewise/run-preview/"><strong>Try a recorded coding task in your browser</strong></a></p>
@@ -29,11 +29,11 @@ A local-first coding cockpit for working with language models on real repositori
 
 The [roadmap](https://llm-4-people.github.io/bridlewise/roadmap/) names the milestones, gaps, and exit criteria. The [development floor](https://llm-4-people.github.io/bridlewise-testing/) is the contributor hub for testing, building on the harness, and the engineering work breakdown.
 
-Bridlewise is a coding harness you run on your own machine. A conversation becomes a **run**: an executable, recorded unit of work that streams the model's words, every tool call, every file effect, every check, and every finding into one causal timeline. Tools are not handed to the model as an open-ended shell; they pass through a registry, typed pre-dispatch checks, runtime detectors, and (on Linux) an OS-level filesystem boundary. The cockpit is the instrument panel for that run — not a chat box with a file tree bolted on.
+Bridlewise is a coding harness you run on your own machine. Each **run** records the model's messages, tool calls, file changes, checks, and findings in one timeline. Open the cockpit to inspect what a tool did and which checks ran before dispatch. On Linux, the guardian can limit filesystem access for shell commands.
 
 ## The 90-second tour
 
-The install takes longer than 90 seconds. The shape does not.
+Here is what you can inspect in a run.
 
 1. **A run is the unit.** It executes once, owns its stream, and can be reopened without starting a second execution.
 2. **The record has eight beats.** Intent, boundary, tool, effect, check, finding, decision, release. Each beat says what caused it and what it changed.
@@ -46,16 +46,14 @@ The install takes longer than 90 seconds. The shape does not.
 
 | # | Beat | What the record holds |
 |---|---|---|
-| 1 | **Intent** | The prompt, project, model, and plan — what the run is trying to do |
+| 1 | **Intent** | The prompt and plan for the run, along with the selected project and model |
 | 2 | **Boundary** | The provider, tool registry, policy, project root, and confinement decision |
 | 3 | **Tool** | The registered tool, typed arguments, and the pre-dispatch gate's answer |
-| 4 | **Effect** | A file diff, command result, or process effect — with a rollback handle where one exists |
+| 4 | **Effect** | A file diff, command result, or process effect, with a rollback handle when available |
 | 5 | **Check** | The check, its before-and-after state, and the delta that actually moved |
 | 6 | **Finding** | What a check or detector found, with its source and derivation |
-| 7 | **Decision** | Allow, deny, stop, retry, or escalate — including the typed refusals |
+| 7 | **Decision** | Whether to allow, deny, stop, retry, or escalate, with the reason for a refusal |
 | 8 | **Release** | What leaves the harness: a diff, a report, a commit, or a published artifact |
-
-The cockpit is the instrument panel. The repository is the flight recorder. Both are meant to be read, not just watched.
 
 The cockpit renders that sequence as a causal stream. The [interactive run](https://llm-4-people.github.io/bridlewise/run/) is a synthetic record of the same shape; the [policy lab](https://llm-4-people.github.io/bridlewise/policy-lab/) lets you toggle capabilities and watch a receipt refuse. Both are clearly labeled illustrations, not connected engines. The [repository itself is also a run record](https://llm-4-people.github.io/bridlewise/github/), with GitHub surfaces standing in for the beats.
 
@@ -72,7 +70,9 @@ The cockpit renders that sequence as a causal stream. The [interactive run](http
 | **Read the record** | See a synthetic run, then inspect how the project records its own checks and effects. | [Interactive run](https://llm-4-people.github.io/bridlewise/run/) · [GitHub map](https://llm-4-people.github.io/bridlewise/github/) · [Evidence](https://llm-4-people.github.io/bridlewise/evidence/) |
 | **Audit the limits** | Read the threat model, the gap register, and the shortest honest path through the docs. | [Security](https://llm-4-people.github.io/bridlewise/security/) · [Known issues](https://llm-4-people.github.io/bridlewise/known-issues/) · [Reading map](https://llm-4-people.github.io/bridlewise/reading-map/) |
 
-## What this is — and what it is not
+<a name="what-this-is--and-what-it-is-not"></a>
+
+## Capabilities and limits
 
 | What this is | What this is not |
 |---|---|
@@ -91,7 +91,7 @@ The cockpit renders that sequence as a causal stream. The [interactive run](http
 | **A causal record** | Turns, tool calls, file effects, check deltas, and findings share one ordered timeline. Each beat says what caused it and what it changed. |
 | **A governed tool surface** | One registry, one executor, typed blockers. An unconfigured adapter refuses by name. The web chat executor's named `git_commit` tool returns the typed `governance_required` blocker. |
 | **Gates before and during dispatch** | Ghost-tool and schema checks run before a call; bias, deviation, bandaid, workaround, and step-skip detectors watch a turn as it streams. |
-| **Code intelligence** | Repository maps, symbol search, dependency graphs (including cycles), data flow, reuse discovery, and AST-accurate slices — backed by tree-sitter. |
+| **Code intelligence** | Inspect repository maps, find symbols and reusable code, trace data flow and dependency cycles, and use tree-sitter to select code by syntax. |
 | **A transactional editor** | One `edit` tool plans, applies, and validates exact replacements, with rollback and a reviewable diff. |
 | **Memory with provenance** | Tool results and attempt history can be retained and recalled across runs and chats, with the ledger remaining the record of what happened. |
 | **Local by construction** | A loopback-only HTTP+SSE server, SQLite state, encrypted sensitive fields, and database keys kept outside every checkout. No hosted service is required. |
@@ -100,11 +100,11 @@ The cockpit renders that sequence as a causal stream. The [interactive run](http
 
 | The flow | The switch |
 |---|---|
-| <img src="docs/assets/cockpit-flow.png" alt="The FLOW renders a run as a stream of typed beats" width="100%"> | <img src="docs/assets/cockpit-switch.png" alt="The switch shows projects and recent conversations" width="100%"> |
+| <img src="docs/assets/cockpit-flow.png" alt="Chat shows a completed file read and a reply explaining how the server checks a request" width="100%"> | <img src="docs/assets/cockpit-switch.png" alt="The switch shows projects and recent conversations" width="100%"> |
 
 | The instruments | Settings |
 |---|---|
-| <img src="docs/assets/cockpit-instruments.png" alt="The Instruments room exposes measured signals with their actions" width="100%"> | <img src="docs/assets/cockpit-settings.png" alt="The settings room indexes every setting with its current value" width="100%"> |
+| <img src="docs/assets/cockpit-instruments.png" alt="Instruments reports 271 measured signals, with controls to pin a reading or ask about it" width="100%"> | <img src="docs/assets/cockpit-settings.png" alt="The settings room indexes every setting with its current value" width="100%"> |
 
 The interface is **instrument glass over a paper logbook**: carbon dark grounds, engraved labels, one live beam (`#8fd3ff`) reserved for what is actually happening, IBM Plex Sans and Mono, and a light "logbook" theme that is a real paper surface rather than an inversion. Read [Design](https://llm-4-people.github.io/bridlewise/design/) for the principles and tokens.
 
@@ -150,7 +150,7 @@ flowchart LR
   K["Key home<br/>outside every checkout"] -.-> D
 ```
 
-The server is the trust boundary. The cockpit never talks to a model directly. The engine owns tool execution and analysis; the server owns sessions, policy, and the recording choke point. On Linux, server-spawned shell commands and stdio MCP servers can be confined by the Landlock guardian. The CLI itself is not re-exec'd under the guardian. A run's SSE stream is a subscriber to an execution that is already happening — a second viewer reads the record, it does not start a second run.
+The cockpit connects to the server, which manages sessions, enforces policy, and records each run. The engine executes tools and analyzes their results. On Linux, the Landlock guardian can confine shell commands and stdio MCP servers launched by the server. The CLI itself runs outside that boundary. Opening a second viewer subscribes it to the same run through SSE.
 
 More: [Architecture](https://llm-4-people.github.io/bridlewise/architecture/) · [Security and limits](https://llm-4-people.github.io/bridlewise/security/) · [Products](PRODUCTS.md).
 
@@ -209,7 +209,9 @@ Known limits, stated plainly:
 
 The full gap register is [Known issues](https://llm-4-people.github.io/bridlewise/known-issues/). It is longer than this list, on purpose.
 
-## Who it is for — and who it is not for
+<a name="who-it-is-for--and-who-it-is-not-for"></a>
+
+## Who should try the preview
 
 **For:** developers evaluating how coding agents actually behave; agent-infrastructure engineers who want to inspect tool governance and provenance; researchers who need a recorded causal stream; contributors who enjoy reading the machinery and improving it.
 
