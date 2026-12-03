@@ -25,7 +25,8 @@
     "preflight": "node bin/bridlewise.mjs preflight",
     "test:public": "node --test tests/public/*.test.mjs",
     "docs:links": "node scripts/check-docs-links.mjs",
-    "check:writing": "node scripts/check-writing.mjs"
+    "check:writing": "node scripts/check-writing.mjs",
+    "setup:writing": "node scripts/check-writing.mjs --setup"
   },
   "dependencies": {
     "nanostores": "^1.4.1",

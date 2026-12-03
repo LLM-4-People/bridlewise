@@ -58,10 +58,25 @@ function productMain(directory) {
 async function run() {
   const { values } = parseArgs({ options: {
     audit: { type: "boolean" }, floor: { type: "string" }, range: { type: "string" }, staged: { type: "boolean" },
-    "policy-source": { type: "boolean" }, "ci-source": { type: "string" }, "verify-proposal": { type: "string" },
+    "policy-source": { type: "boolean" }, setup: { type: "boolean" }, "ci-source": { type: "string" }, "verify-proposal": { type: "string" },
   } });
   if (values.audit && (values.range !== undefined || values.staged || values["ci-source"] !== undefined ||
-      values["policy-source"] || values["verify-proposal"] !== undefined)) throw new Error("Choose --audit on its own or with --floor.");
+      values["policy-source"] || values.setup || values["verify-proposal"] !== undefined)) throw new Error("Choose --audit on its own or with --floor.");
+  if (values.setup) {
+    if (values.audit || values.range || values.staged || values["policy-source"] || values["ci-source"] || values["verify-proposal"]) {
+      throw new Error("Choose --setup on its own or with --floor.");
+    }
+    const selection = selectWritingPolicy(root, productMain(root));
+    const { setupWritingPolicy } = await import("./setup-writing.mjs");
+    try {
+      const result = setupWritingPolicy({ selection, floor: values.floor ?? process.env.BRIDLEWISE_WRITING_FLOOR, git, entry });
+      console.log((result.reused ? "Reused" : "Prepared") + " the writing policy at " + result.directory);
+      return 0;
+    } catch (error) {
+      console.error(error.message);
+      return error.status ?? 1;
+    }
+  }
   if (values["ci-source"] !== undefined) {
     const base = values["ci-source"];
     if (!isRevision(base) || values.range || values.staged || values["policy-source"] ||
@@ -121,9 +136,14 @@ async function run() {
   }
 
   const { revision: expected } = selectWritingPolicy(root, policyBase);
-  const floor = resolve(values.floor ?? process.env.BRIDLEWISE_WRITING_FLOOR ?? join(root, "..", "bridlewise-public-testing"));
+  let selectedFloor = values.floor ?? process.env.BRIDLEWISE_WRITING_FLOOR;
+  if (selectedFloor === undefined) {
+    const { preparedWritingCacheFloor } = await import("./setup-writing.mjs");
+    selectedFloor = preparedWritingCacheFloor(selectWritingPolicy(root, policyBase));
+  }
+  const floor = resolve(selectedFloor ?? join(root, "..", "bridlewise-public-testing"));
   if (!existsSync(join(floor, ".git")) || git(floor, "rev-parse", "HEAD") !== expected) {
-    throw new Error("Prepare the development writing checker at " + expected + " using CONTRIBUTING.md, or select its checkout with --floor.");
+    throw new Error("Prepare the development writing checker at " + expected + " using npm run setup:writing, or select its checkout with --floor.");
   }
   if (git(floor, "status", "--porcelain", "--untracked-files=no")) {
     throw new Error("The writing checker has tracked changes. Use a clean checkout of the selected development commit.");

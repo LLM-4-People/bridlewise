@@ -64,22 +64,27 @@ Use Node 24 and fetch the public product remote’s `main` branch. If you
 already have a clean development checkout at the selected policy commit with
 its dependencies installed, set `BRIDLEWISE_WRITING_FLOOR` to that checkout.
 
-Otherwise, run the following commands from the product root once per policy
-revision. Start with an empty directory. The checker uses the development
-lockfiles with optional packages and engine development dependencies omitted.
+Otherwise, run this command from the product root:
 
 ```bash
-read -r development policy < <(node scripts/check-writing.mjs --policy-source)
-export BRIDLEWISE_WRITING_FLOOR=../bridlewise-writing-policy
-git init "$BRIDLEWISE_WRITING_FLOOR"
-git -C "$BRIDLEWISE_WRITING_FLOOR" fetch --no-tags --depth=1 "$development" "$policy"
-git -C "$BRIDLEWISE_WRITING_FLOOR" switch --detach "$policy"
-npm --prefix "$BRIDLEWISE_WRITING_FLOOR" ci --ignore-scripts --omit=optional
-npm --prefix "$BRIDLEWISE_WRITING_FLOOR/engine" ci --ignore-scripts --omit=dev --omit=optional
+npm run setup:writing
 ```
 
-The default checker location is `../bridlewise-public-testing`. To use another
-checkout for a single run, pass `--floor` after `npm run check:writing --`.
+Setup selects the policy from the fetched product remote’s `main` branch. It
+prepares a separate checkout under `$XDG_CACHE_HOME/bridlewise/writing` (or
+`~/.cache/bridlewise/writing`) and installs the locked dependencies once, with
+install scripts and optional packages disabled and engine development packages
+omitted. Later setup calls verify and reuse that installation without fetching
+or installing. Ordinary writing checks do neither, so they work offline after
+setup. Keep the cache outside `/tmp`.
+
+Setup never resets or installs into an existing user checkout. To verify and
+reuse one, use `npm run setup:writing -- --floor /path/to/checkout`; continue
+passing `--floor` to checks, or set `BRIDLEWISE_WRITING_FLOOR`. The existing
+`../bridlewise-public-testing` default remains available when no managed cache
+exists. A failed setup leaves its incomplete checkout and reports its path;
+resolve the failure before choosing a fresh cache location. An incomplete or
+edited cache is refused rather than overwritten.
 
 Run `npm run check:writing` to check committed changes since the common ancestor
 with the product remote’s main branch, along with staged edits. In a fork, fetch

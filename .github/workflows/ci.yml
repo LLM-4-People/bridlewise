@@ -59,6 +59,10 @@ jobs:
           fi
           node "$selection/check-writing.mjs" --ci-source "$base" >> "$GITHUB_OUTPUT"
           echo "selector=$selection/check-writing.mjs" >> "$GITHUB_OUTPUT"
+          if git cat-file -e "$base:scripts/writing-dependencies.mjs" 2>/dev/null; then
+            git show "$base:scripts/writing-dependencies.mjs" > "$selection/writing-dependencies.mjs"
+            echo "dependencies=$selection/writing-dependencies.mjs" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check out the development writing policy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -70,9 +74,16 @@ jobs:
 
       - name: Install the writing checker's locked dependencies
         working-directory: writing-floor
+        env:
+          DEPENDENCIES: ${{ steps.writing.outputs.dependencies }}
         run: |
-          npm ci --ignore-scripts --omit=optional --no-audit --no-fund
-          npm --prefix engine ci --ignore-scripts --omit=dev --omit=optional --no-audit --no-fund
+          if [ -n "$DEPENDENCIES" ]; then
+            node "$DEPENDENCIES" "$PWD"
+          else
+            # Compatibility with product bases predating the shared recipe.
+            npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+            npm --prefix engine ci --ignore-scripts --omit=dev --omit=optional --no-audit --no-fund
+          fi
 
       - name: Check writing in product changes
         working-directory: writing-floor
