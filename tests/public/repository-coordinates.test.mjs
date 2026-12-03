@@ -91,7 +91,7 @@ test("the writer updates stale files and converges without changing caller-owned
   assert.deepEqual([...projectRepositoryFiles(directory, projected).keys()], [guide]);
 });
 
-test("projected floor links follow the checked-out repository's published site and page", (t) => {
+function projectionFixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "bridlewise-floor-links-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const product = join(directory, "preview");
@@ -104,6 +104,14 @@ test("projected floor links follow the checked-out repository's published site a
   const identity = { fullName: current.development.fullName, pagesUrl: "https://floor.example.invalid/sandbox/" };
   const identityPath = ".github/forge/repository-identity.json";
   write(floor, identityPath, JSON.stringify(identity));
+  const sync = (mode) => execFileSync(process.execPath, [join(root, "scripts/sync-docs.mjs"), "--floor", floor, mode], {
+    cwd: product, stdio: "pipe",
+  });
+  return { product, floor, write, identity, identityPath, sync };
+}
+
+test("projected floor links follow the checked-out repository's published site and page", (t) => {
+  const { product, floor, write, identity, identityPath, sync } = projectionFixture(t);
   write(product, "docs/guide.md", "# Guide\n");
   write(floor, "docs/guide.md", [
     "# Guide", "", "[go](floor/index.md#details)", "[hidden](trackers/private.md#history)",
@@ -112,9 +120,6 @@ test("projected floor links follow the checked-out repository's published site a
   write(floor, "docs/floor/index.md", '---\npermalink: "/handbook/" # public route\n---\n# Details\n');
   write(floor, "docs/trackers/private.md", "---\npublished: false # retained as source\npermalink: /private/\n---\n# History\n");
   write(floor, "docs/floor/undeclared.md", "# More\n");
-  const sync = (mode) => execFileSync(process.execPath, [join(root, "scripts/sync-docs.mjs"), "--floor", floor, mode], {
-    cwd: product, stdio: "pipe",
-  });
   sync("--write");
   const projected = readFileSync(join(product, "docs/guide.md"), "utf8");
   assert.ok(projected.includes("[go](https://floor.example.invalid/sandbox/handbook/#details)"));
@@ -127,6 +132,56 @@ test("projected floor links follow the checked-out repository's published site a
   }
   write(floor, identityPath, JSON.stringify({ ...identity, fullName: current.preview.fullName }));
   assert.throws(() => sync("--check"), /declared development repository/u);
+});
+
+test("published routes pair renamed pages and preserve product adaptations", t => {
+  const { product, floor, write, sync } = projectionFixture(t);
+  const page = (route, body) => `---\npermalink: ${route}\n---\n\n${body}\n`;
+  write(floor, "docs/guide.md", "[Chapter](chapters/old.md#read) [Security](policy.md#tools)\n");
+  write(product, "docs/guide.md", "Stale guide\n");
+  write(floor, "docs/chapters/old.md", page("/chapter/", '[Guide](../guide.md#back) ![Preview](../assets/preview.png?size=1#view "Product image")'));
+  const front = "---\ntitle: Product chapter\npermalink: '/chapter/' # retained\n---\n";
+  write(product, "docs/reader/deep/new.md", front + "\nStale chapter\n");
+  write(floor, "docs/policy.md", page("/security/", "Development policy"));
+  const security = page("/security/", "Product controls and reporting");
+  write(product, "docs/security.md", security);
+  write(floor, "docs/cli.md", page("/cli/", "Development commands"));
+  const cli = page("/cli/", "Product commands");
+  write(product, "docs/reference/commands.md", cli);
+  write(floor, "docs/index.md", page("/", "Development homepage"));
+  const home = page("/", "Product homepage");
+  write(product, "docs/welcome.md", home);
+  write(floor, "docs/archive.md", "---\npublished: false\npermalink: /chapter/\n---\nArchive\n");
+  sync("--write");
+  assert.equal(readFileSync(join(product, "docs/guide.md"), "utf8"),
+    "[Chapter](reader/deep/new.md#read) [Security](security.md#tools)\n");
+  assert.equal(readFileSync(join(product, "docs/reader/deep/new.md"), "utf8"), front + '\n[Guide](../../guide.md#back) ![Preview](../../assets/preview.png?size=1#view "Product image")\n');
+  assert.equal(readFileSync(join(product, "docs/security.md"), "utf8"), security);
+  assert.equal(readFileSync(join(product, "docs/reference/commands.md"), "utf8"), cli);
+  assert.equal(readFileSync(join(product, "docs/welcome.md"), "utf8"), home);
+  const summary = sync("--check").toString();
+  assert.match(summary, /adapts security\.md.*policy\.md/u);
+  assert.match(summary, /adapts reference\/commands\.md.*cli\.md/u);
+});
+
+test("ambiguous page identities stop projection before the first write", t => {
+  const { product, floor, write, sync } = projectionFixture(t);
+  const route = "---\npermalink: /guide/\n---\n\n";
+  write(floor, "docs/a.md", "New prose\n");
+  write(product, "docs/a.md", "Keep until validated\n");
+  write(floor, "docs/source.md", route + "Source\n");
+  write(product, "docs/destination.md", route + "Product\n");
+  for (const [base, file, contents] of [
+    [floor, "duplicate.md", route],
+    [product, "duplicate.md", route],
+    [product, "source.md", "Different product page\n"],
+    [floor, "destination.md", "Different floor page\n"],
+  ]) {
+    write(base, "docs/" + file, contents);
+    assert.throws(() => sync("--write"), /Ambiguous/u);
+    assert.equal(readFileSync(join(product, "docs/a.md"), "utf8"), "Keep until validated\n");
+    rmSync(join(base, "docs", file));
+  }
 });
 
 test("a renamed demo checkout verifies the repository recorded at the pinned commit", (t) => {
