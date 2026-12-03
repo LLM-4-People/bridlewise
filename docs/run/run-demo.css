@@ -280,7 +280,6 @@ kbd {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
 }
 
 .topbar__preview {
@@ -289,7 +288,6 @@ kbd {
   font-size: 9.5px;
   letter-spacing: 0.11em;
   text-align: center;
-  text-transform: uppercase;
 }
 
 .topbar__actions {
@@ -335,7 +333,6 @@ kbd {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 #theme-label {
@@ -366,7 +363,6 @@ kbd {
   font-weight: 550;
   letter-spacing: 0.12em;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 
 .badge {
@@ -383,7 +379,6 @@ kbd {
   font-weight: 550;
   letter-spacing: 0.1em;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .runhead__layout {
@@ -468,7 +463,6 @@ h1 {
   font-size: 10.5px;
   letter-spacing: 0.06em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .runhead__state-note {
@@ -509,7 +503,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.11em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .meta__label--code {
@@ -598,7 +591,6 @@ h1 {
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   vertical-align: 0.12em;
 }
 
@@ -609,7 +601,6 @@ h1 {
   font-family: var(--font-mono);
   font-size: 8.5px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ── Timeline ────────────────────────────────────────────────────────────── */
@@ -636,7 +627,6 @@ h1 {
   font-size: 8.5px;
   font-weight: 550;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .filter__field {
@@ -706,7 +696,6 @@ h1 {
   font-family: var(--font-mono);
   font-size: 8.5px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -857,7 +846,6 @@ h1 {
   font-size: 8.5px;
   font-weight: 550;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .beat.is-open .beat__type {
@@ -1084,7 +1072,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.08em;
   line-height: 1;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -1123,7 +1110,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.08em;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .decision-pill[data-decision="allow"] {
@@ -1232,7 +1218,6 @@ h1 {
   font-size: 8px;
   font-weight: 550;
   letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 
 .causal-chain__steps {
@@ -1264,7 +1249,6 @@ h1 {
   letter-spacing: 0.02em;
   line-height: 1.3;
   text-align: left;
-  text-transform: uppercase;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease),
     border-color var(--t-fast) var(--ease);
@@ -1313,7 +1297,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.1em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .fact__value {
@@ -1373,7 +1356,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.11em;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 
 /* Intent */
@@ -1398,7 +1380,6 @@ h1 {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .constraint-grid {
@@ -1425,7 +1406,6 @@ h1 {
   font-size: 8px;
   letter-spacing: 0.08em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .constraint__value {
@@ -1532,7 +1512,6 @@ h1 {
   font-size: 8px;
   letter-spacing: 0.09em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .code-frame__tag {
@@ -1772,7 +1751,6 @@ h1 {
   font-weight: 600;
   letter-spacing: 0.1em;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .finding__scope {
@@ -1832,7 +1810,6 @@ h1 {
   font-size: 8.5px;
   font-weight: 550;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .remedy--spaced {
@@ -1863,7 +1840,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.06em;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 
 .receipt__id {
@@ -1899,7 +1875,6 @@ h1 {
   font-size: 8px;
   font-weight: 550;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .receipt__field dd {
@@ -1945,7 +1920,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.04em;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .decision__sub {
@@ -1967,7 +1941,6 @@ h1 {
   font-family: var(--font-mono);
   font-size: 8px;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .decision__owner span:last-child {
@@ -2000,7 +1973,6 @@ h1 {
   font-size: 8.5px;
   font-weight: 550;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 /* Ledger */
@@ -2025,7 +1997,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.1em;
   line-height: 1.5;
-  text-transform: uppercase;
 }
 
 .ledger__value {
@@ -2197,7 +2168,6 @@ h1 {
   font-weight: 550;
   letter-spacing: 0.08em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .gate__state--allow {
@@ -2235,7 +2205,6 @@ h1 {
   font-family: var(--font-mono);
   font-size: 8px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .gate__count strong {
@@ -2423,7 +2392,6 @@ h1 {
   margin: 0 2px;
   color: var(--faint);
   font-size: 8px;
-  text-transform: uppercase;
 }
 
 .shortcuts__list dd {
@@ -2693,7 +2661,6 @@ h1 {
     margin-bottom: 4px;
     font-size: 12px;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .h1__sep {
