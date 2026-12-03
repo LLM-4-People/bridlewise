@@ -89,6 +89,10 @@ changes or `npm run check:writing -- --staged` for staged edits. Diagnostics
 identify the source line and rule. The required **Build and verify** job runs
 the same checker.
 
+Run `npm run --silent check:writing -- --audit` to review the whole committed
+product tree. The checker prints JSON with the path, line and rule for each
+finding. Existing findings appear in the report and the audit exits successfully.
+
 
 ## What makes a good change
 

@@ -58,6 +58,7 @@ jobs:
             git cat-file blob "$FIRST_SELECTOR" > "$selection/check-writing.mjs"
           fi
           node "$selection/check-writing.mjs" --ci-source "$base" >> "$GITHUB_OUTPUT"
+          echo "selector=$selection/check-writing.mjs" >> "$GITHUB_OUTPUT"
 
       - name: Check out the development writing policy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -79,6 +80,28 @@ jobs:
           WRITING_BASE: ${{ steps.writing.outputs.base }}
           WRITING_HEAD: ${{ github.sha }}
         run: node engine/scripts/verification/writing-sources.ts --root "$GITHUB_WORKSPACE/product" --range "$WRITING_BASE..$WRITING_HEAD"
+
+      - name: Verify a changed writing policy source
+        if: steps.writing.outputs.proposedRevision != ''
+        env:
+          PROPOSED_URL: ${{ steps.writing.outputs.proposedUrl }}
+          PROPOSED_REVISION: ${{ steps.writing.outputs.proposedRevision }}
+          PRODUCT_BASE: ${{ steps.writing.outputs.base }}
+          SELECTOR: ${{ steps.writing.outputs.selector }}
+        run: |
+          proposal=$(mktemp -d "$RUNNER_TEMP/writing-proposal.XXXXXX")
+          trap 'rm -rf -- "$proposal"' EXIT
+          git init --quiet "$proposal"
+          git -C "$proposal" remote add origin "$PROPOSED_URL.git"
+          env -i PATH="$PATH" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+            git -C "$proposal" fetch --depth=1 --no-tags origin "$PROPOSED_REVISION"
+          git -C "$proposal" checkout --quiet --detach FETCH_HEAD
+          compiler="$proposal/.git/writing-compiler"
+          mkdir "$compiler"
+          cp "$GITHUB_WORKSPACE/writing-floor/engine/"{package.json,package-lock.json} "$compiler/"
+          (cd "$compiler" && npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund)
+          git show "$PRODUCT_BASE:scripts/verify-writing-proposal.mjs" > "$(dirname "$SELECTOR")/verify-writing-proposal.mjs"
+          node "$SELECTOR" --ci-source "$PRODUCT_BASE" --verify-proposal "$proposal" --floor "$GITHUB_WORKSPACE/writing-floor"
 
       - name: Check relative docs links
         run: node scripts/check-docs-links.mjs

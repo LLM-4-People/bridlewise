@@ -1,6 +1,6 @@
 // Check product changes with the development repository's writing policy.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -8,15 +8,23 @@ import { declarationPath, repositoryCoordinates } from "./repository-coordinates
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const git = (directory, ...args) => execFileSync("git", ["-C", directory, ...args], { encoding: "utf8" }).trim();
+const entry = "engine/scripts/verification/writing-sources.ts";
 const firstPolicyCommit = "43f8a4d50a05d33ff701757843c2dd381addbac8";
 const isRevision = value => typeof value === "string" && /^[0-9a-f]{40}$/u.test(value);
 
-function selectWritingPolicy(directory, base) {
+function selectWritingPolicy(directory, base, fallback = firstPolicyCommit) {
   const declaration = JSON.parse(git(directory, "show", base + ":" + declarationPath));
   const { development } = repositoryCoordinates(declaration);
-  const revision = Object.hasOwn(declaration, "writingPolicyCommit") ? declaration.writingPolicyCommit : firstPolicyCommit;
+  const revision = Object.hasOwn(declaration, "writingPolicyCommit") ? declaration.writingPolicyCommit : fallback;
   if (!isRevision(revision)) throw new Error("The product writing policy needs a full development commit.");
   return { repository: development.fullName, url: development.url, revision };
+}
+
+function proposedPolicy(directory, base) {
+  const current = selectWritingPolicy(directory, base);
+  const next = selectWritingPolicy(directory, "HEAD", null);
+  const changed = current.repository.toLowerCase() !== next.repository.toLowerCase() || current.revision !== next.revision;
+  return { current, proposal: changed ? next : undefined };
 }
 
 function productMain(directory) {
@@ -47,24 +55,36 @@ function productMain(directory) {
   return [...targets][0];
 }
 
-function run() {
+async function run() {
   const { values } = parseArgs({ options: {
-    floor: { type: "string" }, range: { type: "string" }, staged: { type: "boolean" },
-    "policy-source": { type: "boolean" }, "ci-source": { type: "string" },
+    audit: { type: "boolean" }, floor: { type: "string" }, range: { type: "string" }, staged: { type: "boolean" },
+    "policy-source": { type: "boolean" }, "ci-source": { type: "string" }, "verify-proposal": { type: "string" },
   } });
+  if (values.audit && (values.range !== undefined || values.staged || values["ci-source"] !== undefined ||
+      values["policy-source"] || values["verify-proposal"] !== undefined)) throw new Error("Choose --audit on its own or with --floor.");
   if (values["ci-source"] !== undefined) {
     const base = values["ci-source"];
-    if (!isRevision(base) || values.floor || values.range || values.staged || values["policy-source"]) throw new Error("CI needs one full product base commit.");
+    if (!isRevision(base) || values.range || values.staged || values["policy-source"] ||
+        Boolean(values.floor) !== Boolean(values["verify-proposal"])) throw new Error("CI needs one full product base commit.");
     const directory = process.cwd();
-    const { repository, revision } = selectWritingPolicy(directory, base);
-    const candidate = JSON.parse(git(directory, "show", "HEAD:" + declarationPath));
-    if (!isRevision(candidate.writingPolicyCommit)) throw new Error("The product change must retain a full writing policy commit.");
+    const { current: { repository, revision }, proposal } = proposedPolicy(directory, base);
+    if (values["verify-proposal"]) {
+      if (!proposal) throw new Error("The proposed policy must differ from the product base.");
+      const floor = resolve(values.floor);
+      if (git(floor, "rev-parse", "HEAD") !== revision) throw new Error("The compiler must come from the product base's writing policy checkout.");
+      const { verifyProposedCheckout } = await import("./verify-writing-proposal.mjs");
+      verifyProposedCheckout({ directory: realpathSync(values["verify-proposal"]), proposal, floor, entry, git });
+      return 0;
+    }
     git(directory, "cat-file", "-e", "HEAD:scripts/check-writing.mjs");
-    for (const [key, value] of Object.entries({ base, repository, revision })) {
+    const outputs = { base, repository, revision };
+    if (proposal) Object.assign(outputs, { proposedUrl: proposal.url, proposedRevision: proposal.revision });
+    for (const [key, value] of Object.entries(outputs)) {
       process.stdout.write(key + "=" + value + "\n");
     }
     return 0;
   }
+  if (values["verify-proposal"]) throw new Error("Checking a proposed policy requires its product base.");
   if (values["policy-source"]) {
     if (values.floor || values.range || values.staged) throw new Error("Choose the policy source or a writing check.");
     const { url, revision } = selectWritingPolicy(root, productMain(root));
@@ -85,11 +105,11 @@ function run() {
     policyBase = base;
   } else {
     policyBase = productMain(root);
-    base = git(root, "merge-base", policyBase, head);
+    base = values.audit ? head : git(root, "merge-base", policyBase, head);
   }
-  const selections = [];
+  const selections = values.audit ? [["--writing-audit", head]] : [];
   if (!values.staged && base !== end) selections.push(["--range", base + ".." + end]);
-  if (values.range === undefined) {
+  if (!values.audit && values.range === undefined) {
     const staged = spawnSync("git", ["-C", root, "diff", "--quiet", "--no-ext-diff", "--cached", "HEAD", "--"]);
     if (staged.error) throw staged.error;
     if (staged.status === 1) selections.push(["--staged"]);
@@ -102,7 +122,6 @@ function run() {
 
   const { revision: expected } = selectWritingPolicy(root, policyBase);
   const floor = resolve(values.floor ?? process.env.BRIDLEWISE_WRITING_FLOOR ?? join(root, "..", "bridlewise-public-testing"));
-  const entry = "engine/scripts/verification/writing-sources.ts";
   if (!existsSync(join(floor, ".git")) || git(floor, "rev-parse", "HEAD") !== expected) {
     throw new Error("Prepare the development writing checker at " + expected + " using CONTRIBUTING.md, or select its checkout with --floor.");
   }
@@ -118,4 +137,4 @@ function run() {
   return 0;
 }
 
-process.exitCode = run();
+process.exitCode = await run();
