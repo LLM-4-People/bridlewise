@@ -20,11 +20,12 @@
     "typecheck:server": "tsc --noEmit --checkers 1 -p tsconfig.server.json",
     "typecheck": "npm run typecheck:client && npm run typecheck:server",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "verify": "npm run typecheck && npm run check:secrets && npm run test:public && npm run build",
+    "verify": "npm run check:writing && npm run typecheck && npm run check:secrets && npm run test:public && npm run build",
     "bridlewise": "node bin/bridlewise.mjs",
     "preflight": "node bin/bridlewise.mjs preflight",
     "test:public": "node --test tests/public/*.test.mjs",
-    "docs:links": "node scripts/check-docs-links.mjs"
+    "docs:links": "node scripts/check-docs-links.mjs",
+    "check:writing": "node scripts/check-writing.mjs"
   },
   "dependencies": {
     "nanostores": "^1.4.1",

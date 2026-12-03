@@ -19,9 +19,17 @@ jobs:
     name: Build and verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: product
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+        with:
+          fetch-depth: 2
+          path: product
+          persist-credentials: false
 
       - name: Set up Node 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -29,8 +37,48 @@ jobs:
           node-version: 24.20.0
           cache: npm
           cache-dependency-path: |
-            package-lock.json
-            engine/package-lock.json
+            product/package-lock.json
+            product/engine/package-lock.json
+
+      - name: Select the writing policy from the product base
+        id: writing
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FIRST_SELECTOR: 9f8fecc4c13a278882a41cbbdbf9b39a1a151582
+        run: |
+          base="${EVENT_BASE:-$(git rev-parse HEAD^1)}"
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$base"
+          fi
+          selection=$(mktemp -d "$RUNNER_TEMP/product-writing.XXXXXX")
+          git show "$base:scripts/repository-coordinates.mjs" > "$selection/repository-coordinates.mjs"
+          if git cat-file -e "$base:scripts/check-writing.mjs" 2>/dev/null; then
+            git show "$base:scripts/check-writing.mjs" > "$selection/check-writing.mjs"
+          else
+            git cat-file blob "$FIRST_SELECTOR" > "$selection/check-writing.mjs"
+          fi
+          node "$selection/check-writing.mjs" --ci-source "$base" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the development writing policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ steps.writing.outputs.repository }}
+          ref: ${{ steps.writing.outputs.revision }}
+          path: writing-floor
+          persist-credentials: false
+
+      - name: Install the writing checker's locked dependencies
+        working-directory: writing-floor
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm --prefix engine ci --ignore-scripts --no-audit --no-fund
+
+      - name: Check writing in product changes
+        working-directory: writing-floor
+        env:
+          WRITING_BASE: ${{ steps.writing.outputs.base }}
+          WRITING_HEAD: ${{ github.sha }}
+        run: node engine/scripts/verification/writing-sources.ts --root "$GITHUB_WORKSPACE/product" --range "$WRITING_BASE..$WRITING_HEAD"
 
       - name: Check relative docs links
         run: node scripts/check-docs-links.mjs
@@ -73,7 +121,7 @@ jobs:
         with:
           name: bridlewise-preview-${{ github.sha }}
           path: |
-            dist/client
-            engine/dist/bundle.js
+            product/dist/client
+            product/engine/dist/bundle.js
           if-no-files-found: error
           retention-days: 7

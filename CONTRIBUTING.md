@@ -58,6 +58,35 @@ make -C engine/guardian test
 
 The full test and verification suites live in the testing repository. If your change affects a suite there, link the corresponding run or explain why it could not be run.
 
+### Check your writing
+
+Use Node 24. Fetch the public product remote’s `main` branch first. From the
+product root, the command below reads the development repository and policy
+commit declared on that upstream tip. Use an empty directory for the checker.
+
+```bash
+read -r development policy < <(node scripts/check-writing.mjs --policy-source)
+export BRIDLEWISE_WRITING_FLOOR=../bridlewise-writing-policy
+git init "$BRIDLEWISE_WRITING_FLOOR"
+git -C "$BRIDLEWISE_WRITING_FLOOR" fetch --no-tags --depth=1 "$development" "$policy"
+git -C "$BRIDLEWISE_WRITING_FLOOR" switch --detach "$policy"
+npm --prefix "$BRIDLEWISE_WRITING_FLOOR" ci --ignore-scripts
+npm --prefix "$BRIDLEWISE_WRITING_FLOOR/engine" ci --ignore-scripts
+```
+
+An existing clean checkout with those dependencies also works. Select it with
+`--floor` or `BRIDLEWISE_WRITING_FLOOR`. The default is
+`../bridlewise-public-testing`.
+
+Run `npm run check:writing` to check committed changes since the common ancestor
+with the product remote’s main branch, along with staged edits. In a fork, fetch
+the public product’s `main` branch through an upstream remote first, or use an
+explicit range. Use `npm run check:writing -- --range BASE..HEAD` for committed
+changes or `npm run check:writing -- --staged` for staged edits. Diagnostics
+identify the source line and rule. The required **Build and verify** job runs
+the same checker.
+
+
 ## What makes a good change
 
 - Fix the cause, not the symptom. Do not add retries, silent fallbacks, or special cases to hide a failure.
