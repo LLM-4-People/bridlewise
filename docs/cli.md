@@ -190,7 +190,7 @@ Keys live outside the checkout under `HARNESS_KEY_HOME`, `$XDG_CONFIG_HOME/bridl
 chmod 600 engine/bridlewise.config.json
 ```
 
-A fresh checkout commonly gets `0644` or `0664`; the CLI refuses it with `config_mode_insecure`. Do not weaken the check by editing the config. Set `HARNESS_CONFIG_PATH` to point at another pinned document when you need an isolated run.
+A fresh checkout can give this file mode `0644` or `0664`. If the CLI reports `config_mode_insecure`, correct the permissions with the command above. The CLI reads the pinned file alongside its engine sources. The server accepts `HARNESS_CONFIG_PATH` for its own configuration.
 
 ## Exit codes
 
@@ -203,8 +203,8 @@ A fresh checkout commonly gets `0644` or `0664`; the CLI refuses it with `config
 
 ## Troubleshooting
 
-- **`config_mode_insecure`** — `chmod 600 engine/bridlewise.config.json`.
-- **Port already in use** — `node scripts/sd.mjs status`; stop the owning tree, then start again.
-- **`landlock_unavailable`** — the kernel does not expose Landlock; the guardian tests skip that path. This is not a pass for confinement.
-- **Bundle or guardian missing** — run `npm --prefix engine run build:bundle` and `make -C engine/guardian all`.
-- **`preflight` says `harnessReady: false`** — that is the expected preview state, not a bug.
+- **Configuration permissions.** For `config_mode_insecure`, run `chmod 600 engine/bridlewise.config.json` from the checkout root.
+- **Port already in use.** Run `node scripts/sd.mjs status` to find the checkout serving the port. Stop the service from that checkout before starting it here.
+- **Landlock unavailable.** The guardian reports `landlock_unavailable` when it cannot confirm confinement. Run the confinement tests on a Linux host with Landlock enabled. A skipped test leaves confinement unverified.
+- **Missing bundle or guardian.** Build the JavaScript payload with `npm --prefix engine run build:bundle`. On Linux, build the native guardian with `make -C engine/guardian all`.
+- **Preview readiness.** At the `s1-preflight-only` stage, `preflight` reports `harnessReady: false`. Check the receipt for the capabilities the root policy allows or denies.
