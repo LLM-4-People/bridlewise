@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
+import { writingDependencyArgs, writingDependencyRecipe } from "./writing-dependencies.mjs";
 
 function trackedFile(directory, path, git) {
   const file = join(directory, path);
@@ -35,8 +36,8 @@ export function verifyProposedCheckout({ directory, proposal, floor, entry, git 
       // npm reads only the proposed manifests. Repository scripts and npm configuration stay outside this install.
       dependencies = mkdtempSync(join(directory, ".git", "writing-dependencies-"));
       for (const { name, file } of manifests) copyFileSync(file, join(dependencies, name));
-      execFileSync("npm", ["ci", "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund",
-        ...(subdirectory === "engine" ? ["--omit=dev"] : [])], { cwd: dependencies, stdio: "inherit" });
+      execFileSync("npm", writingDependencyArgs(writingDependencyRecipe.find(step => step.directory === subdirectory)),
+        { cwd: dependencies, stdio: "inherit" });
     }
     const modules = join(dependencies, "node_modules");
     if (existsSync(modules)) {

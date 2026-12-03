@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -315,7 +315,7 @@ test("A whole-tree writing audit uses the product remote's policy on a clean or 
   const selected = git(floor, "rev-parse", "HEAD");
   mkdirSync(join(product, ".github"));
   mkdirSync(join(product, "scripts"));
-  for (const name of ["repository-coordinates.mjs", "check-writing.mjs"]) {
+  for (const name of ["repository-coordinates.mjs", "check-writing.mjs", "setup-writing.mjs", "writing-dependencies.mjs"]) {
     writeFileSync(join(product, "scripts", name), readFileSync(join(root, "scripts", name)));
   }
   function declare(revision) {
@@ -334,7 +334,184 @@ test("A whole-tree writing audit uses the product remote's policy on a clean or 
   writeFileSync(join(product, "pending.md"), "Staged writing\n");
   git(product, "add", "--", "pending.md");
   assert.deepEqual(JSON.parse(audit()), ["--root", product, "--writing-audit", head]);
+  // An unused cache setting must not break the existing offline sibling checkout.
+  symlinkSync(floor, join(scratch, "bridlewise-public-testing"), "dir");
+  const absent = join("/tmp", "bridlewise-writing-absent-" + scratch.split("/").at(-1));
+  assert.equal(existsSync(absent), false);
+  const env = { ...process.env, XDG_CACHE_HOME: absent };
+  delete env.BRIDLEWISE_WRITING_FLOOR;
+  const legacy = execFileSync(process.execPath, [join(product, "scripts/check-writing.mjs"), "--audit"],
+    { cwd: product, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  assert.deepEqual(JSON.parse(legacy), ["--root", product, "--writing-audit", head]);
+  assert.equal(existsSync(absent), false);
   for (const extra of [["--staged"], ["--range", base + ".." + head], ["--policy-source"]]) {
     assert.throws(() => audit(...extra), /Choose --audit/u);
   }
+});
+
+
+function writingSetupFixture(t, brokenLock = false) {
+  // Production setup refuses /tmp; positive fixtures must not depend on a caller's TMPDIR.
+  const fixtureRoot = join(homedir(), ".cache", "bridlewise-writing-tests");
+  mkdirSync(fixtureRoot, { recursive: true, mode: 0o700 });
+  const scratch = mkdtempSync(join(fixtureRoot, "setup-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  const product = join(scratch, "product");
+  const source = join(scratch, "source");
+  const cache = join(scratch, "cache");
+  const git = (directory, ...args) => execFileSync("git", ["-C", directory, ...args], { encoding: "utf8" }).trim();
+  for (const directory of [source, product]) {
+    mkdirSync(directory);
+    git(directory, "init", "--quiet");
+    git(directory, "config", "user.name", "Fixture");
+    git(directory, "config", "user.email", "fixture@example.invalid");
+  }
+  const entry = "engine/scripts/verification/writing-sources.ts";
+  mkdirSync(dirname(join(source, entry)), { recursive: true });
+  writeFileSync(join(source, entry), "console.log(JSON.stringify(process.argv.slice(2)));\n");
+  for (const directory of [source, join(source, "engine")]) {
+    mkdirSync(join(directory, "dependency"));
+    writeFileSync(join(directory, "dependency/package.json"), JSON.stringify({ name: "fixture-dependency", version: "1.0.0" }));
+    const pkg = { name: "writing-fixture", version: "1.0.0", dependencies: { "fixture-dependency": "file:dependency" }, scripts: {
+      postinstall: "node -e \"require('node:fs').writeFileSync('install-script-ran','unexpected')\"",
+    } };
+    writeFileSync(join(directory, "package.json"), JSON.stringify(pkg));
+    const lock = { name: pkg.name, version: pkg.version, lockfileVersion: 3, packages: {
+      "": pkg, dependency: { name: "fixture-dependency", version: "1.0.0" },
+      "node_modules/fixture-dependency": { resolved: "dependency", link: true },
+    } };
+    writeFileSync(join(directory, "package-lock.json"), JSON.stringify(lock));
+  }
+  if (brokenLock) writeFileSync(join(source, "package.json"), JSON.stringify({
+    name: "writing-fixture", version: "1.0.0", dependencies: { "missing-fixture": "file:../does-not-exist" },
+  }));
+  git(source, "add", "--", ".");
+  git(source, "commit", "--quiet", "-m", "Record a local writing fixture");
+  const selected = git(source, "rev-parse", "HEAD");
+  mkdirSync(join(product, "scripts"));
+  mkdirSync(join(product, ".github"));
+  for (const name of ["repository-coordinates.mjs", "check-writing.mjs", "setup-writing.mjs", "writing-dependencies.mjs"]) {
+    writeFileSync(join(product, "scripts", name), readFileSync(join(root, "scripts", name)));
+  }
+  const declare = revision => {
+    writeFileSync(join(product, declarationPath), JSON.stringify({ ...declaration, writingPolicyCommit: revision }));
+    git(product, "add", "--", ".github", "scripts");
+    git(product, "commit", "--quiet", "-m", "Select a local policy fixture");
+    return git(product, "rev-parse", "HEAD");
+  };
+  const base = declare(selected);
+  git(product, "remote", "add", "upstream", current.preview.url);
+  git(product, "update-ref", "refs/remotes/upstream/main", base);
+  // The candidate's declaration must not replace the policy selected by product main.
+  declare("1".repeat(40));
+  const config = join(scratch, "gitconfig");
+  execFileSync("git", ["config", "--file", config, "url.file://" + source + ".insteadOf", current.development.url]);
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: "1", XDG_CACHE_HOME: cache,
+    BRIDLEWISE_WRITING_FLOOR: "", npm_config_cache: join(cache, "npm") };
+  delete env.BRIDLEWISE_WRITING_FLOOR;
+  const run = (...args) => spawnSync(process.execPath, [join(product, "scripts/check-writing.mjs"), ...args],
+    { cwd: product, env, encoding: "utf8" });
+  const directory = join(cache, "bridlewise", "writing", current.development.fullName.toLowerCase().replace("/", "--"),
+    selected, process.platform + "-" + process.arch + "-node" + process.versions.modules);
+  return { run, git, source, product, directory, cache, env, selected, base };
+}
+
+test("Local setup fetches the base-selected policy once and reuses it offline without reinstalling", t => {
+  const fixture = writingSetupFixture(t);
+  const first = fixture.run("--setup");
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /Prepared the writing policy/u);
+  assert.equal(fixture.git(fixture.directory, "rev-parse", "HEAD"), fixture.selected);
+  for (const subdirectory of [".", "engine"]) assert.equal(existsSync(join(fixture.directory, subdirectory, "install-script-ran")), false);
+  const installed = ["node_modules", "engine/node_modules"].map(path => statSync(join(fixture.directory, path)).ino);
+  const fetch = readFileSync(join(fixture.directory, ".git/FETCH_HEAD"));
+  renameSync(fixture.source, fixture.source + "-offline");
+  const warm = fixture.run("--setup");
+  assert.equal(warm.status, 0, warm.stderr);
+  assert.match(warm.stdout, /Reused the writing policy/u);
+  assert.deepEqual(["node_modules", "engine/node_modules"].map(path => statSync(join(fixture.directory, path)).ino), installed);
+  assert.deepEqual(readFileSync(join(fixture.directory, ".git/FETCH_HEAD")), fetch);
+  const explicit = fixture.run("--setup", "--floor", fixture.directory);
+  assert.equal(explicit.status, 0, explicit.stderr);
+  assert.match(explicit.stdout, /Reused the writing policy/u);
+  const audit = fixture.run("--audit");
+  assert.equal(audit.status, 0, audit.stderr);
+  assert.deepEqual(JSON.parse(audit.stdout), ["--root", fixture.product, "--writing-audit", fixture.git(fixture.product, "rev-parse", "HEAD")]);
+  writeFileSync(join(fixture.directory, "package.json"), "edited source\n");
+  const edited = fixture.run("--setup");
+  assert.equal(edited.status, 1);
+  assert.match(edited.stderr, /clean checkout.*existing files were preserved/su);
+  assert.equal(readFileSync(join(fixture.directory, "package.json"), "utf8"), "edited source\n");
+});
+
+test("Setup never overwrites an existing unrecognized checkout or creates an explicit floor", t => {
+  const fixture = writingSetupFixture(t);
+  mkdirSync(fixture.directory, { recursive: true });
+  const owned = join(fixture.directory, "my-work.txt");
+  writeFileSync(owned, "preserve this\n");
+  const refused = fixture.run("--setup");
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /incomplete or belongs to another setup/u);
+  assert.equal(readFileSync(owned, "utf8"), "preserve this\n");
+  assert.equal(existsSync(join(fixture.directory, ".git")), false);
+  const absent = fixture.directory + "-user";
+  const explicit = fixture.run("--setup", "--floor", absent);
+  assert.equal(explicit.status, 1);
+  assert.match(explicit.stderr, /will not create or overwrite/u);
+  assert.equal(existsSync(absent), false);
+});
+
+test("A failed locked install stays incomplete and cannot become the offline checker", t => {
+  const fixture = writingSetupFixture(t, true);
+  const failed = fixture.run("--setup");
+  assert.equal(failed.status, 1, failed.stderr);
+  assert.match(failed.stderr, /npm error code EUSAGE/u);
+  assert.match(failed.stderr, /incomplete checkout was preserved/u);
+  assert.equal(fixture.git(fixture.directory, "rev-parse", "HEAD"), fixture.selected);
+  assert.equal(existsSync(join(fixture.directory, ".git/writing-setup.json")), false);
+  const again = fixture.run("--setup");
+  assert.equal(again.status, 1);
+  assert.match(again.stderr, /incomplete or belongs to another setup/u);
+  const audit = fixture.run("--audit");
+  assert.equal(audit.status, 1);
+  assert.match(audit.stderr, /writing cache is incomplete or incompatible/u);
+});
+
+
+test("Setup refuses cache children that physically resolve into /tmp", t => {
+  for (const child of ["tmp", "npm"]) {
+    const fixture = writingSetupFixture(t);
+    const cache = join(fixture.cache, "bridlewise", "writing");
+    mkdirSync(cache, { recursive: true });
+    symlinkSync("/tmp", join(cache, child), "dir");
+    const refused = fixture.run("--setup");
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /user cache outside \/tmp/u);
+    assert.equal(existsSync(fixture.directory), false);
+  }
+});
+
+
+test("The CI selection step takes its dependency installer from the product base, not the candidate", t => {
+  const fixture = writingSetupFixture(t);
+  writeFileSync(join(fixture.product, "scripts/writing-dependencies.mjs"), "throw Error('Candidate installer ran');\n");
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  const selection = workflow.split("      - name: Select the writing policy from the product base\n")[1]
+    .split("      - name: Check out the development writing policy\n")[0].split("        run: |\n")[1];
+  const script = selection.split("\n").map(line => line.slice(10)).join("\n");
+  const output = join(fixture.product, "outputs");
+  writeFileSync(output, "");
+  const result = spawnSync("bash", ["-e", "-c", script], { cwd: fixture.product, encoding: "utf8", env: {
+    ...fixture.env, EVENT_BASE: fixture.base, GITHUB_OUTPUT: output, RUNNER_TEMP: dirname(fixture.product),
+  } });
+  assert.equal(result.status, 0, result.stderr);
+  const fields = Object.fromEntries(readFileSync(output, "utf8").trim().split("\n").map(row => {
+    const separator = row.indexOf("=");
+    return [row.slice(0, separator), row.slice(separator + 1)];
+  }));
+  assert.equal(fields.revision, fixture.selected);
+  assert.equal(readFileSync(fields.dependencies, "utf8"), fixture.git(fixture.product, "show", fixture.base + ":scripts/writing-dependencies.mjs") + "\n");
+  const install = spawnSync(process.execPath, [fields.dependencies, fixture.source], { env: fixture.env, encoding: "utf8" });
+  assert.equal(install.status, 0, install.stderr);
+  for (const subdirectory of [".", "engine"]) assert.equal(existsSync(join(fixture.source, subdirectory, "install-script-ran")), false);
 });
