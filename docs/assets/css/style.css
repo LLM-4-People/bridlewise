@@ -716,7 +716,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-weight: 500;
   letter-spacing: 0.08em;
   text-align: left;
-  text-transform: uppercase;
   vertical-align: bottom;
 }
 
@@ -752,7 +751,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   margin-bottom: 34px;
 }
 
@@ -796,7 +794,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .feature h3 {
@@ -846,7 +843,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .callout {
@@ -935,7 +931,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .footer-links {
@@ -1414,7 +1409,6 @@ html:not(.js):has(#setup-options) .site-header { position: static; }
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -1529,7 +1523,6 @@ pre {
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
   opacity: 0;
   transition: opacity 120ms ease;
