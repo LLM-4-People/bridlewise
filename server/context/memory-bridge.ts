@@ -41,13 +41,14 @@
 
 import { createRequire } from "node:module";
 import { getTimelineStore } from "../observability/timeline-bridge.ts";
-import { createMemoryStore, isMemoryTier, memberOf, type MemoryStore, type MemoryTier } from "../kernel/canonical.ts";
+import { createMemoryStore, createMemorySearchQuery, isMemoryTier, memberOf, type MemoryStore, type MemoryTier } from "../kernel/canonical.ts";
 import { getDatabaseKey } from "../db/bootstrap-key.ts";
 import { createDbCryptoFromKey, memoryBinding, UNBOUND, type DbCrypto, type FieldBinding } from "../db/db-crypto.ts";
 import { generateId, OWNER_SEAL_METADATA_KEY } from "../kernel/canonical.ts";
 import { getMemorySearchDefaultLimit, getMemorySearchMaxLimit } from "../kernel/harness-config.ts";
 import { getResolvedMemoryConfig } from "./context-bridge.ts";
 import { ForbiddenError } from "../kernel/errors.ts";
+import { resolveMemorySearchEngine } from "../../engine/src/memory/memory-search.ts";
 
 // ── Lazy-load the tool manifest owner (tools-bridge.ts) ──────────────────
 // SPO: the saveToMemory gate (only tools with `saveToMemory: true`
@@ -523,11 +524,12 @@ export function storeToolResultMemory(
 }
 
 /**
- * Retrieve relevant memories for a prompt. Decrypt-then-search: the store's content is ciphertext, so the
- * bridge loads all entries, decrypts, and lexical-matches against the prompt.
+ * Retrieve relevant memories for a prompt through the configured native
+ * search engine. The store holds ciphertext, so the bridge scopes entries
+ * to the authenticated user and decrypts before searching.
  * SPO: userId is MANDATORY — scoped to the caller's user so User
  * B's run never recalls User A's memories. Returns the matching entries'
- * decrypted content, ranked by a simple token overlap score. The caller
+ * decrypted content, ranked by the native search owner. The caller
  * injects these into the system prompt (via the context manager owner —
  * context-bridge.ts `injectMemoriesIntoPrompt`, which redacts PII before
  * the LLM sees them).
@@ -537,19 +539,15 @@ export function retrieveRelevantMemories(
   limit: number,
   userId: string,
 ): readonly { id: string; content: string; tier: string; timestamp: string; score: number }[] {
-  requireUserId(userId, "retrieveRelevantMemories");
-  if (prompt.length === 0) return [];
-  const views = listMemoryEntries(undefined, userId);
-  const promptTokens = new Set(prompt.toLowerCase().split(/\s+/).filter((t) => t.length > 2));
-  const scored = views
-    .map((e) => {
-      const contentTokens = new Set(e.content.toLowerCase().split(/\s+/).filter((t) => t.length > 2));
-      let overlap = 0;
-      for (const t of promptTokens) if (contentTokens.has(t)) overlap += 1;
-      return { id: e.id, content: e.content, tier: e.tier, timestamp: e.timestamp, score: overlap };
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-  return scored;
+  const scopedUserId = requireUserId(userId, "retrieveRelevantMemories");
+  if (prompt.length === 0 || limit === 0) return [];
+  const query = createMemorySearchQuery({ text: prompt, limit });
+  const s = getMemoryStore();
+  const entries = s.all()
+    .filter((entry) => entry.metadata["userId"] === scopedUserId)
+    .map((entry) => ({ ...entry, content: toView(entry).content }));
+  return resolveMemorySearchEngine(s.config.searchEngine)
+    .search(entries, query)
+    .filter(({ score }) => score > 0)
+    .map(({ entry, score }) => ({ id: entry.id, content: entry.content, tier: entry.tier, timestamp: entry.timestamp, score }));
 }

@@ -454,6 +454,8 @@ export const { isMemoryTier, MEMORY_TIERS } = engineSpans(memoryMemoryTypes, "me
 // resolves itself is handed out through the resolver, never as a bare
 // constant.
 export const { resolveMemoryConfig } = engineSpans(memoryMemoryTypes, "memory-memory-types");
+// Prompt recall validates its query through this same recording boundary.
+export const { createMemorySearchQuery } = engineSpans(memoryMemoryTypes, "memory-memory-types");
 // The agnostic way to turn ANY declared vocabulary into a membership test with
 // no mutable handle — the shared owner, so a consumer never writes its own.
 export const { memberOf, isPlainObject } = engineSpans(sharedTypeGuards, "shared-type-guards");
