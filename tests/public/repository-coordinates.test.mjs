@@ -107,6 +107,8 @@ function projectionFixture(t) {
   const sync = (mode) => execFileSync(process.execPath, [join(root, "scripts/sync-docs.mjs"), "--floor", floor, mode], {
     cwd: product, stdio: "pipe",
   });
+  write(floor, "docs/humans.txt", "Project contacts\n");
+  write(product, "docs/humans.txt", "Project contacts\n");
   return { product, floor, write, identity, identityPath, sync };
 }
 
@@ -182,6 +184,42 @@ test("ambiguous page identities stop projection before the first write", t => {
     assert.equal(readFileSync(join(product, "docs/a.md"), "utf8"), "Keep until validated\n");
     rmSync(join(base, "docs", file));
   }
+});
+
+test("the contributor directory follows its development source and renders its contact field", t => {
+  const { product, floor, write, sync } = projectionFixture(t);
+  const file = "docs/humans.txt";
+  const contact = "Contact: {{ site.repository_url }}/support\n";
+  const source = "---\nlayout: none\n---\n" + contact;
+  write(floor, file, source);
+  write(product, file, "Old contacts\n");
+  assert.throws(() => sync("--check"), /humans\.txt/u);
+  sync("--write");
+  assert.equal(readFileSync(join(product, file), "utf8"), source);
+  sync("--check");
+
+  write(floor, "docs/a.md", "New guide\n");
+  write(product, "docs/a.md", "Keep until validated\n");
+  for (const invalid of [contact, "---invalid\nlayout: none\n---\n" + contact]) {
+    write(floor, file, invalid);
+    assert.throws(() => sync("--write"), /humans\.txt.*front matter/u);
+    assert.equal(readFileSync(join(product, file), "utf8"), source);
+    assert.equal(readFileSync(join(product, "docs/a.md"), "utf8"), "Keep until validated\n");
+  }
+  for (const layout of ["null", "false", "contributor-text"]) {
+    const otherTemplate = `---\nlayout: ${layout}\n---\n${contact}`;
+    write(floor, file, otherTemplate);
+    sync("--write");
+    assert.equal(readFileSync(join(product, file), "utf8"), otherTemplate);
+  }
+  const explicitEnd = "---\nlayout: none\n...\n" + contact;
+  write(floor, file, explicitEnd);
+  sync("--write");
+  assert.equal(readFileSync(join(product, file), "utf8"), explicitEnd);
+  const staticContact = "Contact: https://example.test/support\nExample: `{{ site.repository_url }}`\n";
+  write(floor, file, staticContact);
+  sync("--write");
+  assert.equal(readFileSync(join(product, file), "utf8"), staticContact);
 });
 
 test("a renamed demo checkout verifies the repository recorded at the pinned commit", (t) => {

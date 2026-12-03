@@ -47,12 +47,14 @@ const walk = (dir, out = []) => {
   return out;
 };
 const stripFrontMatter = (text) => {
-  if (!text.startsWith("---")) return { front: "", body: text };
-  const end = text.indexOf("\n---", 3);
-  if (end < 0) return { front: "", body: text };
-  const close = text.indexOf("\n", end + 4);
-  return { front: text.slice(0, close + 1), body: text.slice(close + 1).replace(/^\n+/u, "") };
+  const opening = /^---[ \t]*\r?\n/u.exec(text);
+  if (!opening) return { front: "", body: text };
+  const delimiter = /^(?:---|\.\.\.)[ \t]*\r?(?:\n|$)/gmu;
+  delimiter.lastIndex = opening[0].length;
+  if (!delimiter.exec(text)) return { front: "", body: text };
+  return { front: text.slice(0, delimiter.lastIndex), body: text.slice(delimiter.lastIndex).replace(/^(?:\r?\n)+/u, "") };
 };
+
 function publishedPermalink(front, targetRel) {
   const scalar = (name) => {
     const matches = [...front.matchAll(new RegExp("^" + name + ":[ \\t]*(.*)$", "gmu"))];
@@ -134,8 +136,25 @@ const adaptations = [
 ];
 const productAdapted = new Map(adaptations.map(([name, route, reason]) => [productPage(name, route) ?? name, reason]));
 
+// Copy the whole contributor template so Jekyll uses this site's own coordinates.
+const contributorFile = "humans.txt";
+const contributorTemplate = readFileSync(join(floorDocs, contributorFile), "utf8");
+const contributorTarget = join(productDocs, contributorFile);
+const contributorPage = stripFrontMatter(contributorTemplate);
+if (/^[ \t]*Contact:[ \t]*\{\{-?[ \t]*site\./mu.test(contributorPage.body)
+    && !contributorPage.front) {
+  throw new Error("The templated contact in humans.txt needs Jekyll front matter so its repository URL can render.");
+}
+
 const drift = [];
-let updated = 0;
+function projectChanged(name, text) {
+  drift.push(name);
+  if (write) writeFileSync(join(productDocs, name), text);
+}
+
+if (!existsSync(contributorTarget) || readFileSync(contributorTarget, "utf8") !== contributorTemplate) {
+  projectChanged(contributorFile, contributorTemplate);
+}
 for (const [source, dest] of destinations) {
   if (dest === productHome || productAdapted.has(dest)) continue;
   const file = join(floorDocs, source);
@@ -156,11 +175,7 @@ for (const [source, dest] of destinations) {
     },
   );
   if (floorBody.trimEnd() === body.trimEnd()) continue;
-  drift.push(dest);
-  if (write) {
-    writeFileSync(target, `${front}${front === "" ? "" : "\n"}${floorBody.trimEnd()}\n`);
-    updated += 1;
-  }
+  projectChanged(dest, `${front}${front === "" ? "" : "\n"}${floorBody.trimEnd()}\n`);
 }
 if (check) {
   for (const [dest, why] of productAdapted) {
@@ -168,12 +183,12 @@ if (check) {
     const origin = source && source !== dest ? ` (development source ${source})` : "";
     console.log(`The product adapts ${dest} because ${why}${origin}`);
   }
-  if (drift.length === 0) console.log(`Checked ${product.pages.size} product pages, 0 drifted`);
+  if (drift.length === 0) console.log(`Checked ${product.pages.size} product pages and the contributor directory, 0 drifted`);
   else {
     console.error(`sync-docs: ${drift.length} document(s) drifted from the floor:`);
     for (const rel of drift) console.error(`  ${rel}`);
     process.exit(1);
   }
 } else {
-  console.log(`sync-docs: ${updated} document(s) projected from the floor`);
+  console.log(`Projected ${drift.length} ${drift.length === 1 ? "document" : "documents"} from the development floor.`);
 }
