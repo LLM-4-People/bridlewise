@@ -98,4 +98,4 @@ The launcher runs the TypeScript CLI with Node 24's type stripping. There is no 
 
 ## Rollback
 
-A preview release can be removed by deleting the GitHub release and tag. Local state is separate: back up the key home and the SQLite databases before upgrading, and never commit either.
+To restore an earlier source version, check out the tag for a release you have verified. Reinstall its dependencies and rebuild before running it. The published tags are protected against deletion. Maintainers can publish a correction under a new tag. Before upgrading, back up the key home and SQLite databases and verify that both can be restored.
