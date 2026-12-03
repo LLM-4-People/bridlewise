@@ -23,59 +23,59 @@
   </defs>
 
   <rect class="ground" x="0" y="0" width="840" height="620"/>
-  <text class="micro" x="28" y="30">BRIDLEWISE / SYSTEM SHAPE</text>
-  <text class="micro" x="690" y="30">LOCAL MACHINE</text>
+  <text class="micro" x="28" y="30">Bridlewise architecture</text>
+  <text class="micro" x="690" y="30">Local machine</text>
   <line class="rule" x1="28" y1="44" x2="812" y2="44"/>
 
   <!-- Browser -->
   <rect class="box" x="28" y="66" width="300" height="74" rx="4"/>
-  <text class="label" x="44" y="92">BROWSER / COCKPIT</text>
-  <text class="note" x="44" y="112">Svelte 5 · FLOW · SWEEP · DESK</text>
+  <text class="label" x="44" y="92">Browser cockpit</text>
+  <text class="note" x="44" y="112">Runs, activity and context in Svelte 5</text>
   <text class="micro" x="44" y="128">127.0.0.1:5173</text>
 
   <!-- Server -->
   <rect class="box-accent" x="28" y="190" width="330" height="102" rx="4"/>
-  <text class="label" x="44" y="216">LOOPBACK SERVER</text>
-  <text class="note" x="44" y="236">router · auth · sessions · runs</text>
-  <text class="note" x="44" y="253">tool executor · redaction · SSE</text>
+  <text class="label" x="44" y="216">Loopback server</text>
+  <text class="note" x="44" y="236">Routing, access, sessions and runs</text>
+  <text class="note" x="44" y="253">Tool execution, redaction and SSE</text>
   <text class="micro" x="44" y="274">127.0.0.1:5174</text>
 
   <!-- DB -->
   <rect class="box" x="478" y="176" width="222" height="86" rx="4"/>
-  <text class="label" x="494" y="202">SQLITE</text>
+  <text class="label" x="494" y="202">SQLite</text>
   <text class="note" x="494" y="222">web.db · timeline.db</text>
-  <text class="note" x="494" y="239">sensitive fields encrypted</text>
+  <text class="note" x="494" y="239">Sensitive fields are encrypted</text>
 
   <!-- Key home -->
   <rect class="box" x="478" y="292" width="222" height="72" rx="4"/>
-  <text class="label" x="494" y="318">KEY HOME</text>
-  <text class="note" x="494" y="338">outside every checkout</text>
-  <text class="micro" x="494" y="354">MODE 0700</text>
+  <text class="label" x="494" y="318">Key home</text>
+  <text class="note" x="494" y="338">Outside every checkout</text>
+  <text class="micro" x="494" y="354">Mode 0700</text>
 
   <!-- Engine -->
   <rect class="box" x="28" y="348" width="330" height="98" rx="4"/>
-  <text class="label" x="44" y="374">ENGINE</text>
-  <text class="note" x="44" y="394">agents · tools · editor · memory</text>
-  <text class="note" x="44" y="411">intelligence · quality · timeline</text>
-  <text class="micro" x="44" y="432">PRE-ADMISSION</text>
+  <text class="label" x="44" y="374">Engine</text>
+  <text class="note" x="44" y="394">Agents, tools, editor and memory</text>
+  <text class="note" x="44" y="411">Intelligence, quality and timeline</text>
+  <text class="micro" x="44" y="432">Before admission</text>
 
   <!-- Provider -->
   <rect class="box" x="478" y="392" width="222" height="74" rx="4"/>
-  <text class="label" x="494" y="418">MODEL PROVIDER</text>
-  <text class="note" x="494" y="438">the endpoint you configure</text>
-  <text class="micro" x="494" y="454">OPENAI-STYLE PROTOCOLS</text>
+  <text class="label" x="494" y="418">Model provider</text>
+  <text class="note" x="494" y="438">Your configured endpoint</text>
+  <text class="micro" x="494" y="454">OpenAI-style protocols</text>
 
   <!-- Guardian -->
   <rect class="box" x="28" y="494" width="330" height="74" rx="4"/>
-  <text class="label" x="44" y="520">GUARDIAN</text>
+  <text class="label" x="44" y="520">Guardian</text>
   <text class="note" x="44" y="540">Landlock · Linux · fails closed</text>
-  <text class="micro" x="44" y="556">FILESYSTEM CONFINEMENT</text>
+  <text class="micro" x="44" y="556">Filesystem confinement</text>
 
   <!-- Project -->
   <rect class="box" x="478" y="494" width="222" height="74" rx="4"/>
-  <text class="label" x="494" y="520">PROJECT</text>
-  <text class="note" x="494" y="540">the selected directory</text>
-  <text class="micro" x="494" y="556">DISPOSABLE COPY</text>
+  <text class="label" x="494" y="520">Project</text>
+  <text class="note" x="494" y="540">Selected directory</text>
+  <text class="micro" x="494" y="556">Disposable copy</text>
 
   <!-- Edges -->
   <path class="edge" d="M 178 140 L 178 184"/>
@@ -83,17 +83,17 @@
 
   <path class="edge" d="M 358 224 L 472 214"/>
   <path class="edge" d="M 358 258 L 472 286"/>
-  <text class="micro" x="374" y="248">READ / WRITE</text>
+  <text class="micro" x="374" y="248">Read and write</text>
 
   <path class="edge-muted" d="M 700 262 L 700 288"/>
-  <text class="micro" x="710" y="280">KEY</text>
+  <text class="micro" x="710" y="280">Key</text>
 
   <path class="edge" d="M 193 292 L 193 342"/>
   <path class="edge" d="M 193 446 L 193 488"/>
   <path class="edge" d="M 358 520 L 472 520"/>
   <path class="edge" d="M 358 396 L 472 414"/>
-  <text class="micro" x="366" y="399">MODEL CALLS</text>
+  <text class="micro" x="366" y="399">Model calls</text>
 
   <!-- Footnote -->
-  <text class="micro" x="28" y="600">DEVELOPER PREVIEW · NOT A SECURITY BOUNDARY CLAIM · READ /SECURITY/</text>
+  <text class="micro" x="28" y="600">This preview diagram shows the components. See the security guide for trust boundaries.</text>
 </svg>
