@@ -60,9 +60,13 @@ The full test and verification suites live in the testing repository. If your ch
 
 ### Check your writing
 
-Use Node 24. Fetch the public product remote’s `main` branch first. From the
-product root, the command below reads the development repository and policy
-commit declared on that upstream tip. Use an empty directory for the checker.
+Use Node 24 and fetch the public product remote’s `main` branch. If you
+already have a clean development checkout at the selected policy commit with
+its dependencies installed, set `BRIDLEWISE_WRITING_FLOOR` to that checkout.
+
+Otherwise, run the following commands from the product root once per policy
+revision. Start with an empty directory. The checker uses the development
+lockfiles with optional packages and engine development dependencies omitted.
 
 ```bash
 read -r development policy < <(node scripts/check-writing.mjs --policy-source)
@@ -70,13 +74,12 @@ export BRIDLEWISE_WRITING_FLOOR=../bridlewise-writing-policy
 git init "$BRIDLEWISE_WRITING_FLOOR"
 git -C "$BRIDLEWISE_WRITING_FLOOR" fetch --no-tags --depth=1 "$development" "$policy"
 git -C "$BRIDLEWISE_WRITING_FLOOR" switch --detach "$policy"
-npm --prefix "$BRIDLEWISE_WRITING_FLOOR" ci --ignore-scripts
-npm --prefix "$BRIDLEWISE_WRITING_FLOOR/engine" ci --ignore-scripts
+npm --prefix "$BRIDLEWISE_WRITING_FLOOR" ci --ignore-scripts --omit=optional
+npm --prefix "$BRIDLEWISE_WRITING_FLOOR/engine" ci --ignore-scripts --omit=dev --omit=optional
 ```
 
-An existing clean checkout with those dependencies also works. Select it with
-`--floor` or `BRIDLEWISE_WRITING_FLOOR`. The default is
-`../bridlewise-public-testing`.
+The default checker location is `../bridlewise-public-testing`. To use another
+checkout for a single run, pass `--floor` after `npm run check:writing --`.
 
 Run `npm run check:writing` to check committed changes since the common ancestor
 with the product remote’s main branch, along with staged edits. In a fork, fetch

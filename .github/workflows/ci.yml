@@ -70,8 +70,8 @@ jobs:
       - name: Install the writing checker's locked dependencies
         working-directory: writing-floor
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm --prefix engine ci --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+          npm --prefix engine ci --ignore-scripts --omit=dev --omit=optional --no-audit --no-fund
 
       - name: Check writing in product changes
         working-directory: writing-floor
