@@ -82,27 +82,23 @@ page_class: home
 
 <section class="section section-wide">
   <div class="section-head">
-    <p class="eyebrow">Two instruments, clearly labeled</p>
-    <h2>Don't just read the claim. Move through the record.</h2>
-    <p class="section-lede">Both pages are interactive, self-contained illustrations. Neither calls a model, executes a tool, or changes a real policy. That is the point: you can inspect the shape before you install anything.</p>
+    <h2>Explore the run and its checks</h2>
+    <p class="section-lede">The run timeline and policy lab use example data in your browser. To inspect the project's published checks and decisions, open the GitHub map.</p>
   </div>
   <div class="feature-grid">
     <article class="feature">
-      <p class="feature-kicker">Instrument 01 · The flight recorder</p>
-      <h3>Run 0001: trace the request boundary</h3>
-      <p>Trace the intent, model turn, governed tool, file effect, check, finding, refusal, and release. Follow cause to effect, inspect the evidence, and see where a redaction happened.</p>
+      <h3>Trace a request in run 0001</h3>
+      <p>Select an event to see what triggered it, read the recorded test for unauthenticated requests, or inspect a redacted tool result.</p>
       <p><a href="{{ '/run/' | relative_url }}">Enter the run record →</a></p>
     </article>
     <article class="feature">
-      <p class="feature-kicker">Instrument 02 · The governance console</p>
-      <h3>Flip a capability. Watch the receipt refuse.</h3>
-      <p>Toggle capabilities, try an action, and read the typed refusal. The safety floor cannot be toggled. The real engine's policy is code, not this console; the console makes the posture legible.</p>
+      <h3>Try a policy decision</h3>
+      <p>Change a capability and try the same action again. The receipt explains the decision. The safety floor stays in place throughout the example.</p>
       <p><a href="{{ '/policy-lab/' | relative_url }}">Open the policy lab →</a></p>
     </article>
     <article class="feature">
-      <p class="feature-kicker">Instrument 03 · The repository</p>
-      <h3>The project is a run record too.</h3>
-      <p>Actions are checks. Security is custody. Releases are effects. Issues are findings. The GitHub map explains what you can verify from each record.</p>
+      <h3>Inspect the project on GitHub</h3>
+      <p>Find the workflow that ran a check, the issue that records a finding, or the release that shipped a change.</p>
       <p><a href="{{ '/github/' | relative_url }}">Read the GitHub map →</a></p>
     </article>
   </div>
@@ -110,11 +106,11 @@ page_class: home
   <div class="screenshot-grid">
     <figure class="screenshot">
       <img src="{{ '/assets/run-record-preview.png' | relative_url }}" alt="Run 0001 shows an eight-beat timeline with a test for unauthenticated requests open in the inspector">
-      <figcaption><strong>RUN 0001.</strong> A synthetic record with a causal timeline, evidence inspector, typed refusal, and a redaction. <a href="{{ '/run/' | relative_url }}">Open it →</a></figcaption>
+      <figcaption><strong>Run 0001.</strong> Follow a tool call through the example timeline. <a href="{{ '/run/' | relative_url }}">Explore the timeline →</a></figcaption>
     </figure>
     <figure class="screenshot">
       <img src="{{ '/assets/policy-lab-preview.png' | relative_url }}" alt="The illustrative governance lab, showing capability gates, a preflight receipt, action probes, and the immutable safety floor">
-      <figcaption><strong>POLICY LAB.</strong> Six gates, one floor. Flip a capability and watch the receipt refuse. <a href="{{ '/policy-lab/' | relative_url }}">Open it →</a></figcaption>
+      <figcaption><strong>Policy lab.</strong> Inspect the six capability gates and the actions they govern. <a href="{{ '/policy-lab/' | relative_url }}">Try the policy lab →</a></figcaption>
     </figure>
   </div>
 </section>
@@ -150,27 +146,26 @@ page_class: home
 
 <section class="section section-wide">
   <div class="section-head">
-    <p class="eyebrow">The cockpit</p>
-    <h2>Instrument glass over a paper logbook.</h2>
-    <p class="section-lede">Carbon dark grounds, engraved labels, one live beam for what is actually happening, and a light logbook theme that reads like paper. The design is documented, not decorative.</p>
+    <h2>Inside the cockpit</h2>
+    <p class="section-lede">These screenshots show a local run, its measurements, and the settings available to the person running it.</p>
   </div>
 
   <div class="screenshot-grid">
     <figure class="screenshot">
       <img src="{{ '/assets/cockpit-flow.png' | relative_url }}" alt="Chat shows a completed file read and a reply explaining how the server checks a request">
-      <figcaption><strong>FLOW.</strong> The run, full-bleed. Prose at a readable measure; instruments across the width.</figcaption>
+      <figcaption><strong>Flow.</strong> Read the conversation alongside its tool calls.</figcaption>
     </figure>
     <figure class="screenshot">
       <img src="{{ '/assets/cockpit-switch.png' | relative_url }}" alt="The switch shows projects and recent conversations with measured outcomes">
-      <figcaption><strong>SWITCH.</strong> The recency river of projects and conversations, with measured outcomes.</figcaption>
+      <figcaption><strong>Switch.</strong> Reopen a project or a recent conversation.</figcaption>
     </figure>
     <figure class="screenshot">
       <img src="{{ '/assets/cockpit-instruments.png' | relative_url }}" alt="Instruments reports 271 measured signals, with controls to pin a reading or ask about it">
-      <figcaption><strong>INSTRUMENTS.</strong> Measured values, honest absence, and the verb attached to each fact.</figcaption>
+      <figcaption><strong>Instruments.</strong> Pin a reading or ask what it measures.</figcaption>
     </figure>
     <figure class="screenshot">
       <img src="{{ '/assets/cockpit-settings.png' | relative_url }}" alt="The settings room indexes settings with their current values">
-      <figcaption><strong>SETTINGS.</strong> One searchable index; the value and its commit action stay together.</figcaption>
+      <figcaption><strong>Settings.</strong> Find a setting and inspect its current value.</figcaption>
     </figure>
   </div>
 </section>
