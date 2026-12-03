@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Review a code change in Bridlewise"
-description: "Step through a recorded coding task in Bridlewise. Inspect the edit, its checks and the tool request the policy refused."
+description: "Try the guided demo. Step through a recorded coding task, inspect the edit and its checks, and see which tool request the policy refused."
 permalink: /
 page_class: home
 ---
@@ -17,7 +17,7 @@ page_class: home
     <noscript><p>Enable JavaScript to step through the example, or <a href="{{ '/quickstart/' | relative_url }}">read the Quickstart</a>.</p></noscript>
   </div>
   <nav class="hero-links" aria-label="Other ways to explore the run">
-    <a href="{{ site.data.guided_demo.path | relative_url }}">Standalone example</a>
+    <a href="{{ site.data.guided_demo.path | relative_url }}">Open the full-page demo</a>
     <a href="{{ '/run/' | relative_url }}">Original run timeline</a>
   </nav>
 </section>
