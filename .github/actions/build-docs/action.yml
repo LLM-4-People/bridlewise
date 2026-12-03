@@ -3,7 +3,7 @@ description: Render the preview site with the GitHub Pages Jekyll environment.
 runs:
   using: composite
   steps:
-    - name: Resolve the recorded demo and its Pages mount
+    - name: Resolve the recorded demo and its GitHub Pages mount
       id: demo
       shell: bash
       run: node scripts/guided-demo.mjs inputs
