@@ -1,9 +1,9 @@
 ---
 layout: default
-title: 'PERFORMANCE-DIAGNOSIS — three filed items, measured'
+title: 'Performance diagnosis of three reported issues'
 ---
 
-# PERFORMANCE-DIAGNOSIS — three filed items, measured
+# Performance diagnosis of three reported issues
 
 Read-only diagnosis. Nothing outside this file was written in either repository.
 
@@ -21,7 +21,7 @@ Read-only diagnosis. Nothing outside this file was written in either repository.
 
 | fact | value |
 |---|---|
-| web repo | `/home/example/code-harness-workspaces/web-interface-foundation-v1` |
+| web repo | Historical `web-interface-foundation-v1` repository (commit listed below) |
 | web HEAD, unchanged across the whole session | `0c3b8547c64586a911025d5531b450c69c98c348` |
 | web `git status --porcelain` at **01:57Z** | **empty** |
 | web `git status --porcelain` at **03:0xZ** | **5 modified**, all under `server/db/` (see below) |
@@ -694,7 +694,7 @@ then option 1.
 
 ---
 
-## ADJACENT FINDINGS
+## Related findings
 
 ### ADJ-1 — **PROVEN**: `/tmp` was exhausted by **INODES**, not bytes, by **Node's own compile cache** — and it took this session's shell down. *(Already fixed, concurrently, by another agent — my numbers corroborate theirs independently.)*
 
@@ -847,7 +847,7 @@ justify it"* (§2). It is not required here.
 
 ---
 
-## COVERAGE
+## Coverage
 
 ### What I measured (live, with n, method, and liveness)
 

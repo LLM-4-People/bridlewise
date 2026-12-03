@@ -8,10 +8,9 @@ title: 'Language systems analysis'
 Read-only analysis. Measured from source on 2026-07-27 against
 `TIER1-AGENT-CONTRACT.md` §14 (agnostic core / specific folders / one door).
 
-All paths are relative to `/home/example/code-harness-workspaces/harness-main-v1/`
-unless stated. The web UI lives at
-`/home/example/code-harness-workspaces/web-interface-foundation-v1/` (a SIBLING of
-this workspace, not a child — the brief's relative path does not exist here).
+Unless stated otherwise, paths refer to the historical `harness-main-v1` repository.
+At the time of this analysis, the web UI lived in its sibling repository,
+`web-interface-foundation-v1`.
 
 ---
 
@@ -126,7 +125,7 @@ verbatim** at `awareness/config.ts:348-353` as `DEFAULT_AWARENESS_LANGUAGES`.
 `@xenova/transformers`, `tree-sitter-wasms`, `web-tree-sitter`, `zod`. No
 `tree-sitter`, no `tree-sitter-python`/`-go`/`-rust`/`-typescript`. Not present
 in `integration/node_modules/`, `harness-main-v1/node_modules/`, or
-`code-harness-workspaces/node_modules/`. `node -e "require.resolve('tree-sitter')"`
+their parent workspace directory's `node_modules/`. `node -e "require.resolve('tree-sitter')"`
 → `MODULE_NOT_FOUND`.
 
 **Consumers.** `awareness/engine.ts:36-38,170-173` and `awareness/multi-turn.ts:28,48`.
@@ -705,7 +704,7 @@ allowlist made the gap invisible.
 
 ---
 
-## COVERAGE — what I read and what I did not
+## Coverage and limits
 
 **Read in full:**
 `TIER1-AGENT-CONTRACT.md`;

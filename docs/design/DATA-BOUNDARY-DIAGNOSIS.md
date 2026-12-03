@@ -1,9 +1,9 @@
 ---
 layout: default
-title: 'DATA-BOUNDARY DIAGNOSIS — the outbound LLM call, and the transcript store'
+title: 'Data boundary diagnosis for outbound LLM calls and transcript storage'
 ---
 
-# DATA-BOUNDARY DIAGNOSIS — the outbound LLM call, and the transcript store
+# Data boundary diagnosis for outbound LLM calls and transcript storage
 
 Read-only. Nothing in either tree was modified. Every number below came from BYTES (a driven
 probe or a `wc`/`grep -c` on source), never from a `grep` hit count standing in for a fact.
@@ -259,7 +259,7 @@ Everything below was read off a captured request body or the assembling source.
 | full conversation history (user + assistant) | yes, redacted | `llm-bridge.ts:318-331` |
 | tool-call **arguments** JSON | yes, redacted JSON-aware | `redaction.ts:270`; captured body shows `[REDACTED:credential]` inside escaped JSON |
 | tool **results** (file contents, stdout) | yes, redacted as plain text | captured body, `role:"tool"` |
-| **absolute project path** | **yes, verbatim** | `project-context.ts:228`; captured body: `Project path: /home/example/code-harness-workspaces/harness-main-v1` |
+| **absolute project path** | **yes, verbatim** | `project-context.ts:228`. The captured `Project path:` field contained the absolute location of the historical `harness-main-v1` repository (location omitted here) |
 | **project file listing** (dirs + filenames) | **yes, verbatim** | `project-context.ts:145-179` `buildFileListing`, capped by depth + count |
 | repository map | yes | `context-bridge.ts:425` |
 | tool names + descriptions | yes, verbatim | `project-context.ts:183-188` |
@@ -650,7 +650,7 @@ unnecessary. Prefer removing the possibility to enumerating its instances (§0).
 
 ---
 
-## ADJACENT FINDINGS, with evidence
+## Related findings and evidence
 
 **AD-1 — the redaction notice under-reports (PROVEN, follows from A.4).** On a turn where a
 6–11-character declared value is masked in one message and leaks in another, the `redaction`
@@ -696,7 +696,7 @@ every future caller remembering, and no guard covers it.
 
 ---
 
-## COVERAGE
+## Coverage
 
 **What I DROVE (executed, output read):**
 - `buildLLMMessages` over 18 planted categories → 12 masked / 6 verbatim.
