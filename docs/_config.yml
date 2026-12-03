@@ -1,6 +1,6 @@
 title: Bridlewise
 tagline: "Every run, recorded. Every tool, governed."
-description: "An experimental, local-first coding cockpit. Runs are recorded as causal streams; tools are governed, checked, and confined on Linux. Developer preview — not for sensitive code."
+description: "Bridlewise is an experimental coding cockpit that runs locally. It records each run as a causal stream, checks tool use against policy, and confines shell commands on Linux. Keep sensitive code out of this developer preview."
 url: "https://llm-4-people.github.io"
 baseurl: "/bridlewise"
 lang: en
