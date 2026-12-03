@@ -47,13 +47,13 @@ make guardian
 
 The `release.yml` workflow repeats this gate on a `v*` tag, then publishes:
 
-- `bridlewise-<tag>-source.tar.gz` — the tracked source tree;
-- `bridlewise-<tag>-cockpit.tar.gz` — the built static cockpit;
-- `bridlewise-<tag>-engine-bundle.js` — the esbuild bundle;
-- `bridlewise-<tag>-sbom-web.spdx.json` — the SPDX SBOM for the root package;
-- `bridlewise-<tag>-sbom-engine.spdx.json` — the SPDX SBOM for the engine package;
-- `bridlewise-<tag>-promotion-receipt.json` — the gate receipt;
-- `SHA256SUMS` — checksums for all assets.
+- The `bridlewise-<tag>-source.tar.gz` archive contains the tracked source tree.
+- The `bridlewise-<tag>-cockpit.tar.gz` archive contains the built static cockpit.
+- The `bridlewise-<tag>-engine-bundle.js` file contains the esbuild bundle.
+- The `bridlewise-<tag>-sbom-web.spdx.json` file contains the SPDX SBOM for the root package.
+- The `bridlewise-<tag>-sbom-engine.spdx.json` file contains the SPDX SBOM for the engine package.
+- The `bridlewise-<tag>-promotion-receipt.json` file contains the gate receipt.
+- The `SHA256SUMS` file lists checksums for all assets.
 
 From `v0.0.2-preview`, the workflow also attests the release assets with
 `actions/attest`. The attestation is a GitHub-hosted build-provenance record,
