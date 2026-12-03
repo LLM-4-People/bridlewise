@@ -7,7 +7,7 @@ permalink: /security/
 
 # Security and limits
 
-> **Bridlewise has not been security-audited.** It is an experimental developer preview. The engine is pre-admission (`harnessReady: false`), interactive capabilities remain behind an open governance gate, and there is no signed release, hosted service, or support contract. **Do not use it on proprietary, regulated, client-confidential, or production code.**
+> **Bridlewise has not been security-audited.** It is an experimental developer preview. The engine is pre-admission (`harnessReady: false`), interactive capabilities remain behind an open governance gate, and there is no OS-signed installer, hosted service, or support contract. **Do not use it on proprietary, regulated, client-confidential, or production code.**
 
 This page describes the intended boundary and its limits. It is not a security guarantee, a compliance statement, or a substitute for your own review.
 
@@ -19,7 +19,7 @@ This page describes the intended boundary and its limits. It is not a security g
 - **Landlock confines filesystem access on Linux.** It is not a VM, a container, a network firewall, or a seccomp profile.
 - **The timeline is append-only at the application layer with a local hash chain, but it is not signed or externally anchored.** It is not an audit system.
 - **No multi-tenant isolation has been audited.** Do not expose one instance to mutually distrusting users.
-- **There are no signed releases.** Preview release assets are unsigned. Build from source, or verify `SHA256SUMS` and review what you run.
+- **Verify preview downloads.** Build from source, or check the downloaded files against `SHA256SUMS` and review what you run.
 
 ## Assets and actors
 
@@ -73,18 +73,18 @@ Be explicit about the gaps:
 - **No guarantee that redaction catches every secret.** Redaction is pattern- and classification-based. It can miss a secret in an unusual format and can redact ordinary text. It is a risk reduction, not a data-loss-prevention product.
 - **No control over the provider.** The provider receives the request. Its logging, retention, training, and jurisdiction are governed by your agreement with that provider, not by Bridlewise.
 - **No confinement of MCP servers or extensions.** Operator-installed integrations are third-party code and run outside the engine's core guarantees. A configured MCP server can see what it is given and can return hostile content.
-- **No signed releases or provenance attestation.** Preview assets are unsigned; there are no installers or signed binaries. Dependencies are not audited by this project.
+- **Release provenance.** GitHub build-provenance attestations cover the assets of `v0.0.2-preview` and `v0.0.3-preview`. The project ships no installers or OS-signed binaries and has not audited its dependencies.
 - **No backup or recovery guarantee.** Back up the key home and the database yourself. A database copy without its key is unreadable. There is no hosted recovery.
 - **No denial-of-service protection.** A local process can exhaust CPU, memory, or disk; the preview is not hardened against resource attacks.
 - **No macOS or Windows filesystem confinement.** Landlock is Linux-only. WSL2 support depends on the host kernel and Landlock ABI; when the feature is unavailable, the guardian fails closed rather than running unrestricted.
 
 ## Keys, encryption, and backups
 
-The web database uses application-level field encryption. The key is either a persisted random 32-byte file or, if `HARNESS_WEB_DB_KEY` is set, an scrypt-derived key over a random per-database salt. Key material lives in the key home:
+The web database uses application-level field encryption. The key is either a persisted random 32-byte file or, if `HARNESS_WEB_DB_KEY` is set, a key derived with scrypt and a random per-database salt. Bridlewise selects the key home in this order.
 
-1. `HARNESS_KEY_HOME`, if set;
-2. otherwise `$XDG_CONFIG_HOME/bridlewise/keys`;
-3. otherwise `~/.config/bridlewise/keys`.
+1. Use the directory named by `HARNESS_KEY_HOME` if it is set.
+2. If `XDG_CONFIG_HOME` is set, use `$XDG_CONFIG_HOME/bridlewise/keys`.
+3. Otherwise, use `~/.config/bridlewise/keys`.
 
 The key home is mode `0700`; key files are created with restrictive permissions. It is deliberately outside every checkout, state folder, and project. Do not copy it into the repository, a container image, a support ticket, or a chat.
 
@@ -123,13 +123,13 @@ The session cookie is HttpOnly and SameSite=Lax, and the server checks the `Host
 
 Security contact: use **[GitHub private vulnerability reporting](https://github.com/LLM-4-People/bridlewise/security/advisories/new)**. Do not include exploit details in a public issue.
 
-Include, when possible:
+Include the details you can share.
 
-- the commit or version you tested;
-- the operating system and kernel (for Landlock issues);
-- a minimal reproduction that does not contain real secrets or private code;
-- the impact you believe it has, and whether it requires a local account, a malicious repository, or a malicious provider;
-- whether you are willing to be credited.
+- Identify the commit or version you tested.
+- Give the operating system and, for Landlock issues, the kernel version.
+- Provide a minimal reproduction that uses no real secrets or private code.
+- Describe the impact and whether it requires a local account, a malicious repository, or a malicious provider.
+- Say whether you would like credit.
 
 There is **no bug bounty** and **no response-time guarantee**. This is a pre-1.0 preview maintained without a support contract. If you need a coordinated disclosure timeline, say so in the first message; do not publish details before a fix or mitigation is available.
 
@@ -147,7 +147,7 @@ If you cannot check every box, do not run Bridlewise on that repository.
 
 ## Related
 
-- [Architecture]({{ '/architecture/' | relative_url }}) — the trust boundary and data flow.
-- [Quickstart]({{ '/quickstart/' | relative_url }}) — installation, key home, and troubleshooting.
-- [Roadmap]({{ '/roadmap/' | relative_url }}) — the gaps that are known and not yet closed.
-- [SECURITY.md](https://github.com/LLM-4-People/bridlewise/blob/main/SECURITY.md) — the repository policy.
+- Read [Architecture]({{ '/architecture/' | relative_url }}) for the trust boundary and data flow.
+- Use the [Quickstart]({{ '/quickstart/' | relative_url }}) for installation, key home setup, and troubleshooting.
+- Check the [Roadmap]({{ '/roadmap/' | relative_url }}) for known gaps.
+- Read [SECURITY.md](https://github.com/LLM-4-People/bridlewise/blob/main/SECURITY.md) for the repository’s disclosure policy.
