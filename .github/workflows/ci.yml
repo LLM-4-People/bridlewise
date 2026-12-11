@@ -114,8 +114,10 @@ jobs:
           git show "$PRODUCT_BASE:scripts/verify-writing-proposal.mjs" > "$(dirname "$SELECTOR")/verify-writing-proposal.mjs"
           node "$SELECTOR" --ci-source "$PRODUCT_BASE" --verify-proposal "$proposal" --floor "$GITHUB_WORKSPACE/writing-floor"
 
-      - name: Check relative docs links
-        run: node scripts/check-docs-links.mjs
+      # The required docs workflow covers pushes and pull requests.
+      - name: Check links on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run docs:links
 
       - name: Install web dependencies
         run: npm ci --no-audit --no-fund
