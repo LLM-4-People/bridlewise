@@ -10,11 +10,13 @@
  * file's existence alone. Run it from the repository root.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const linkPattern = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+// Jekyll expands this variable to the product repository. Historical revisions
+// and links to the development repository have their own source trees.
+const linkPattern = /\[[^\]]*\]\((?:\{\{\s*site\.repository_url\s*\}\}\/(blob|tree)\/(?:main|HEAD)\/)?([^)\s]+)(?:\s+"[^"]*")?\)/gu;
 
 /**
  * The anchor a Markdown renderer derives from a heading (GitHub's slug rule:
@@ -85,7 +87,7 @@ export function checkDocsLinks({ root = process.cwd(), files } = {}) {
   for (const file of documents) {
     const text = readFileSync(resolve(root, file), "utf8");
     for (const match of text.matchAll(linkPattern)) {
-      const target = match[1];
+      const [, kind, target] = match;
       if (["http://", "https://", "mailto:", "/", "{"].some((prefix) => target.startsWith(prefix))) continue;
       if (target.startsWith("#")) {
         const anchor = decodeFragment(target.slice(1));
@@ -98,12 +100,26 @@ export function checkDocsLinks({ root = process.cwd(), files } = {}) {
       const fragment = hash === -1 ? "" : decodeFragment(target.slice(hash + 1));
       const path = (hash === -1 ? target : target.slice(0, hash)).split("?")[0];
       if (path.length === 0) continue;
-      const absolute = resolve(dirname(resolve(root, file)), path);
-      if (!existsSync(absolute)) {
+      const localPath = kind ? decodeFragment(path) : path;
+      if (kind && (localPath.startsWith("/") || localPath.split("/").includes(".."))) {
+        missing.push(`${file}: ${target} (invalid repository path)`);
+        continue;
+      }
+      const absolute = resolve(kind ? root : dirname(resolve(root, file)), localPath);
+      const entry = statSync(absolute, { throwIfNoEntry: false });
+      if (!entry) {
         missing.push(`${file}: ${target} (missing target)`);
         continue;
       }
-      if (fragment.length > 0 && path.endsWith(".md") && !anchorsOf(absolute).has(fragment)) {
+      if (kind === "blob" && !entry.isFile()) {
+        missing.push(`${file}: ${target} (expected a file)`);
+        continue;
+      }
+      if (kind === "tree" && !entry.isDirectory()) {
+        missing.push(`${file}: ${target} (expected a directory)`);
+        continue;
+      }
+      if (fragment.length > 0 && entry.isFile() && localPath.endsWith(".md") && !anchorsOf(absolute).has(fragment)) {
         missing.push(`${file}: ${target} (no heading in ${path} has that anchor)`);
       }
     }

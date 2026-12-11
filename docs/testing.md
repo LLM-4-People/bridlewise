@@ -1,172 +1,108 @@
 ---
 layout: default
 title: Testing
-description: What the public product verifies, what the development floor verifies, and how to add a test.
+description: Run the public tests, check a contribution and find the development suites.
 permalink: /testing/
 ---
 
 # Testing
 
-> [!WARNING]
-> Bridlewise is a developer preview. A green suite is evidence about the tested surface, not a production guarantee. Do not run the harness against sensitive or production codebases.
+Test this developer preview on a disposable copy of a project. Keep sensitive and production code out of the checkout. The public tests run without a model provider or a private test corpus.
 
 ## Two layers
 
-| Layer | Repository | What it proves | Fresh-clone status |
-|---|---|---|---|
-| Public smoke tests | `bridlewise` | The shipped CLI launcher, the typed refusal surface, the preflight receipt, the secret scanner, the safety warning and docs | Green with `npm run test:public` |
-| Development floor | `bridlewise-testing` | Prevention guards, server/cockpit unit tests, engine domain tests, performance and E2E suites | CI runs typechecks, the public smoke suite, and the sharded supported suite; the corpus-backed engine and E2E suites have prerequisites below |
-
-The product repository intentionally carries no large test tree. Publishing a test inventory without its fixtures and frozen records would create a false impression of coverage. The development floor is published separately so the machinery can be inspected.
+Use the [product repository]({{ site.repository_url }}) to check the preview you downloaded. To change shared code or run the full engine, web or browser suites, use the [development repository]({{ site.testing_url }}). Each repository has its own package scripts.
 
 ## Public smoke tests
 
+From the product root, use Node.js 24.18 or later in the 24 series. Install both sets of dependencies. The memory test loads the server and the engine.
+
 ```bash
 npm ci
+npm --prefix engine ci
 chmod 600 engine/bridlewise.config.json
 npm run test:public
 ```
 
-The suite uses Node's built-in test runner and covers:
-
-- `bin/bridlewise.mjs` is executable, prints help/version, and lists every harness verb;
-- `harness` without a verb is a typed refusal, not a crash or a silent success;
-- `preflight` returns `harnessReady: false` and denies model invocation, repository mutation, and network egress;
-- the secret scanner passes a clean tree, fails on a provider-shaped key outside a fixture path, fails on an internal absolute path, and never prints the candidate value;
-- the README carries the developer-preview and sensitive-codebase warning;
-- the CLI/testing/extending docs and the licence/community files exist.
-
-Run the whole public gate with:
+To check just the memory change, run a single file from the same directory.
 
 ```bash
-npm run verify     # typecheck + secret scan + public tests + build
+node --test tests/public/memory-recall.test.mjs
 ```
+
+The test saves two memories for one account and a closer text match for another. It checks which entry ranks first, how the result limit applies and whether the other account’s entry stays out of the results.
 
 ## Development-floor setup
 
-```bash
-git clone https://github.com/LLM-4-People/bridlewise-testing.git
-cd bridlewise-testing
-npm ci
-npm --prefix engine ci
-npm run bootstrap:hooks
-chmod 600 engine/bridlewise.config.json
-```
-
-Requirements beyond the product:
-
-- Linux with Landlock for confinement tests; WSL works with the documented caveats.
-- A C compiler and `make` for the guardian and process supervisor.
-- Chromium for Playwright E2E: `npx playwright install --with-deps chromium`.
-- User systemd for the long-task-runner test.
-- `openssl` for the outbound-HTTP test.
-- The 4.1 GB external corpus at `engine/large-codebases` for the full engine suite.
-- `tests/performance/.report.json`, produced by `npm run perf:profile`, for the root performance-regression test.
-
-The raw corpus and the performance report are deliberately not published. The floor pins a public subset manifest: `npm run corpus:fetch` materialises only the files the corpus-backed tests read, and `npm run corpus:verify` judges the subset. The complete engine suite still needs the other host prerequisites above, and the performance gate needs a fresh profile.
+Follow the [development setup instructions]({{ site.testing_url }}/blob/main/docs/testing.md#development-floor-setup) in a separate checkout. They cover the native guardian, engine bundle, browser, corpus subset and performance profile. Each suite lists the prerequisites it uses.
 
 ## Commands
 
-### Root web suite
+For a product pull request, fetch the product repository’s `main` branch first. Run the following commands from the product root after installing dependencies.
 
 ```bash
-npm run typecheck
-npm run typecheck:includes
-npm test                 # vite/vitest suite through the watchdog
-npm run test:watch
-npm run test:raw         # vitest under the harness slot
-npm run test:e2e         # Playwright
-npm run test:all         # root suite + Playwright
-npm run perf:profile     # writes tests/performance/.report.json
-node --experimental-strip-types bench/run.ts
+npm run setup:writing
+npm run verify
 ```
+
+The first command prepares the pinned writing checker. Later runs reuse the installation. See [how to check your writing]({{ site.repository_url }}/blob/main/CONTRIBUTING.md#check-your-writing) for offline use and forks.
+
+The [verification script]({{ site.repository_url }}/blob/main/package.json) checks changed writing, typechecks the client and server, scans for secrets, runs the public tests and builds the cockpit. For documentation changes, run `npm run docs:links` to check local links and headings.
+
+### Root web suite
+
+Use the [web test commands]({{ site.testing_url }}/blob/main/docs/testing.md#root-web-suite) in the development checkout for component, integration and browser tests.
 
 ### Engine suite
 
+For the product engine, run these from the product root.
+
 ```bash
-cd engine
-npm run typecheck
-npm test                 # full engine suite; refuses without the corpus
-npm run test:guards      # architecture, prevention, workflow guards
-npm run test:unit
-npm run test:editor
-npm run test:live        # opt-in provider/network tests
-npm run check            # typecheck + verification
-npm run coverage
+npm --prefix engine run typecheck
+npm --prefix engine run build:bundle
 ```
 
+The [engine test commands]({{ site.testing_url }}/blob/main/docs/testing.md#engine-suite) run in the development checkout. Choose the suite that covers your change. Live provider tests require explicit setup.
+
 ### Guardian
+
+On Linux with a C compiler and Make, run these from the product root.
 
 ```bash
 make -C engine/guardian all
 make -C engine/guardian test
-make -C engine/guardian test_process_supervisor
 ```
 
-The guardian tests exercise Landlock itself. An exit code of 3 (`landlock_unavailable`) is a skip, not a pass; the Node-side tests cover the refusal path with a mock.
+If the runner skips a check because Landlock is unavailable, report which check it skipped. See the [guardian build targets]({{ site.repository_url }}/blob/main/engine/guardian/Makefile).
 
 ## Test map
 
-| Path | Subject |
+The [public test directory]({{ site.repository_url }}/tree/main/tests/public) contains runnable examples.
+
+| Test | What it checks |
 |---|---|
-| `tests/unit/` | Server, client, API, persistence, and focused behavior |
-| `tests/prevention/` | Guards against a class of regression, not one bug |
-| `tests/cockpit/` | Svelte surfaces and interaction invariants |
-| `tests/performance/` | Budgets and measured regressions |
-| `tests/helpers/`, `tests/fixtures/` | Shared setup and deterministic fixtures |
-| `tests/setup/` | Hermetic network and process setup |
-| `engine/test/` | Engine domains: editor, intelligence, memory, privacy, safety, timeline, workflow, MCP, quality, and more |
-| `engine/live/` | Opt-in provider and MCP smoke tests |
-| `bench/` | Concurrency, DB, ledger, payload, redaction, and write-path measurements |
+| [Command line]({{ site.repository_url }}/blob/main/tests/public/cli.test.mjs) | Help, version, missing commands and the capabilities denied by preflight |
+| [Memory recall]({{ site.repository_url }}/blob/main/tests/public/memory-recall.test.mjs) | Search ranking, account boundaries and empty queries |
+| [Secret scan]({{ site.repository_url }}/blob/main/tests/public/check-secrets.test.mjs) | Detection of sensitive values and private paths without printing them |
+| [Documentation]({{ site.repository_url }}/blob/main/tests/public/docs.test.mjs) | Safety warnings, required guides, source links and heading anchors |
+| [Repository settings]({{ site.repository_url }}/blob/main/tests/public/repository-coordinates.test.mjs) | Repository renames, documentation sync and writing checker setup |
 
 ## Adding a test
 
-1. Put the test beside its subject's domain: root web behavior in `tests/unit/` or `tests/prevention/`; engine behavior in the matching `engine/test/<domain>/`.
-2. Use the runner already used by that tree. The web suite uses Vitest (`import { describe, expect, test } from "vitest"`); the engine suite uses `node:test` and `node:assert/strict`.
-3. Make it deterministic. Use `mkdtemp`/the provided temp helpers, inject clocks and providers, and never depend on the developer's home directory, a live network, or a real credential.
-4. Prefer one strong invariant over many equivalent assertions. If the test protects a reproduced bug, make it fail on the old behavior first.
-5. For a prevention guard, state the class, the plant, the driven behavior, and the liveness check in the header comment. A guard that cannot prove it sees the plant is not a guard.
-6. Do not add skips. If a prerequisite is absent, the runner should refuse with a typed reason; a skipped test that looks green is the failure this project exists to prevent.
-7. Run the focused file, then the domain suite, then the checks that touch your change.
+For a product regression, put a focused `*.test.mjs` file in `tests/public/` and use Node’s built-in test runner. Show that the old behavior fails the assertion. Make the same test pass with the fix, then run the public suite. Use disposable data and clean it up when the test ends.
 
-Example engine test:
-
-```ts
-import assert from "node:assert/strict";
-import test from "node:test";
-import { canonicalJson } from "../../src/kernel/integrity.ts";
-
-test("canonical JSON is stable across key order", () => {
-  assert.equal(canonicalJson({ b: 1, a: 2 }), canonicalJson({ a: 2, b: 1 }));
-});
-```
-
-Example web test:
-
-```ts
-import { expect, test } from "vitest";
-import { normalize } from "../../server/intelligence/query.ts";
-
-test("a blank query is refused, not broadened", () => {
-  expect(() => normalize("   ")).toThrowError(/empty/u);
-});
-```
+For shared code, follow the [development test map]({{ site.testing_url }}/blob/main/docs/testing.md#test-map) and [test guidelines]({{ site.testing_url }}/blob/main/docs/testing.md#adding-a-test). Link the relevant results in your pull request.
 
 ## CI
 
-The product repository runs Node 24, two `npm ci` installs, both typechecks, the secret scan, the public smoke tests, the cockpit build, the engine bundle, and the guardian build/test on every push and pull request.
+The [product workflow]({{ site.repository_url }}/blob/main/.github/workflows/ci.yml) also checks the engine, builds its bundle and tests the guardian. The [documentation workflow]({{ site.repository_url }}/blob/main/.github/workflows/docs-links.yml) compares shared pages with their development sources and renders the site on pull requests.
 
-The testing repository runs both typechecks, the secret scan, the public smoke suite, both builds, the guardian build/test, and the supported suite through the shard gate. It does not run the corpus-backed engine suite or the E2E suite; both remain documented manual or nightly work with the prerequisites above.
+For a development change, inspect the [checks on the development repository]({{ site.testing_url }}/actions). Open the run for your commit and check which jobs finished, failed or skipped.
 
 ## Flakiness
 
-A flaky test is a defect in the test or its subject. Reproduce it, name the cause, and fix the owner. Do not add retries to the default suite and do not reorder assertions until it passes. Playwright CI may use a bounded retry for browser timing, and the retry must be visible in the report.
+Keep the first failing result. Record the test, commit, command and conditions, then reproduce the failure before changing the cause. Remove credentials, private paths and project content from any report.
 
 ## What is not covered
 
-- Production multi-tenant behavior.
-- A security audit or penetration test.
-- Every provider's streaming edge cases.
-- Windows and macOS behavior.
-- A hosted demo.
-- The private corpus, private evidence, and frozen records.
+The public suite leaves provider compatibility, platform support and isolation between mutually untrusted users for separate evaluation. Read [Security and limits](security.md) before trying the preview.

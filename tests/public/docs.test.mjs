@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
@@ -62,4 +62,26 @@ test("the docs link checker refuses an anchor no heading owns", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("Guide links to product source follow the repository root and survive a rename only when updated", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "bridlewise-guide-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const guide = "docs/testing.md";
+  mkdirSync(join(root, "docs"));
+  writeFileSync(join(root, "current.md"), "# Run locally\n");
+  writeFileSync(join(root, guide), [
+    "[Current file]({{ site.repository_url }}/blob/main/current.md#run-locally)",
+    "[Old name]({{site.repository_url}}/blob/main/old.md)",
+    "[Old heading]({{ site.repository_url }}/blob/HEAD/current.md#obsolete)",
+    "[Test directory]({{ site.repository_url }}/tree/main/docs)",
+    "[Wrong kind]({{ site.repository_url }}/blob/main/docs)",
+    "[Other repository]({{ site.testing_url }}/blob/main/development.md)",
+    "[Historical revision]({{ site.repository_url }}/blob/v1/old.md)",
+  ].join("\n"));
+  const { missing } = checkDocsLinks({ root, files: [guide] });
+  assert.equal(missing.length, 3, JSON.stringify(missing));
+  assert.match(missing[0], /old\.md.*missing target/u);
+  assert.match(missing[1], /obsolete.*no heading/u);
+  assert.match(missing[2], /docs.*expected a file/u);
 });
