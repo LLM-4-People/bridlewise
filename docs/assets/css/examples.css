@@ -1,0 +1,40 @@
+.example-nav,
+.example-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(14px, 3vw, 26px);
+}
+
+.example-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.example-nav .example-home {
+  gap: 7px;
+  font: 600 14px var(--mono, var(--font-mono));
+  color: var(--ink);
+}
+
+.example-nav .example-demo {
+  color: var(--beam);
+  font-weight: 600;
+}
+
+.example-nav [aria-current] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--beam);
+}
+
+.example-nav a:hover,
+.example-nav a:focus-visible {
+  color: var(--beam);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

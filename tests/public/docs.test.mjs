@@ -30,14 +30,28 @@ test("The primary demo link and embedded run follow the same Pages mount", () =>
   assert.match(read("docs/_layouts/setup.html"), /id="setup-options"/u);
 });
 
-test("The policy lab shares its page metadata and links the edit guide to the controls", () => {
-  const lab = read("docs/policy-lab/index.html");
-  assert.ok(lab.includes("<title>{{ page.title | escape }} · {{ site.title | escape }}</title>"));
+test("Both examples share page metadata and navigation after the skip link", () => {
+  const meta = read("docs/_includes/example-meta.html");
+  const nav = read("docs/_includes/example-nav.html");
+  assert.ok(meta.includes("<title>{{ page.title | escape }} · {{ site.title | escape }}</title>"));
   for (const field of ["title", "description"]) {
-    assert.ok(lab.includes(`property="og:${field}" content="{{ page.${field} | escape }}"`));
+    assert.ok(meta.includes(`property="og:${field}" content="{{ page.${field} | escape }}"`));
   }
-  assert.ok(lab.includes(`property="og:image" content="{{ page.image | absolute_url }}"`));
+  assert.ok(meta.includes('name="description" content="{{ page.description | escape }}"'));
+  assert.ok(meta.includes('property="og:image" content="{{ page.image | absolute_url }}"'));
+  assert.ok(nav.includes(`href="{{ '/' | relative_url }}"`));
+  assert.ok(nav.includes('href="{{ site.data.guided_demo.path | relative_url }}">Try the demo</a>'));
+  for (const example of ["policy-lab", "run"]) {
+    const page = read(`docs/${example}/index.html`);
+    assert.ok(page.includes("{% include example-meta.html %}"));
+    assert.match(page, /<body[^>]*>\s*<a class="skip-link"[\s\S]*?\{% include example-nav\.html %\}/u);
+    assert.ok(nav.includes(`href="{{ '/${example}/' | relative_url }}"`));
+    assert.ok(nav.includes(`{% if page.url == '/${example}/' %}aria-current="page"{% endif %}`));
+  }
+});
 
+test("The policy lab links the edit guide to the controls", () => {
+  const lab = read("docs/policy-lab/index.html");
   const guide = lab.match(/<p class="lede">([\s\S]*?)<\/p>/u)?.[1];
   assert.ok(guide);
   const links = [...guide.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/gu)];
