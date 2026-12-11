@@ -180,15 +180,15 @@ The public smoke tests verify the launcher, the typed `harness` refusal, the `pr
 
 | Check | What it shows |
 |---|---|
-| [CI: Build and verify](https://github.com/LLM-4-People/bridlewise/actions/workflows/ci.yml) | Typechecks, secret scan, 11 public smoke tests, both builds, guardian build and tests |
+| [CI: Build and verify](https://github.com/LLM-4-People/bridlewise/actions/workflows/ci.yml) | Type checks, secret scan, public tests, cockpit and engine builds, and guardian tests |
 | [Secret and privacy scan](https://github.com/LLM-4-People/bridlewise/actions/workflows/secret-scan.yml) | The tracked tree passes the public-snapshot scanner |
 | [CodeQL and code scanning](https://github.com/LLM-4-People/bridlewise/security) | Analysis runs; the open alert queue is visible and not claimed clean |
 | [Scorecard](https://scorecard.dev/viewer/?uri=github.com/LLM-4-People/bridlewise) | Repository hygiene, scored 5.8 in the 2026-10-19 snapshot; a heuristic, not an audit |
-| [Product smoke suite](https://github.com/LLM-4-People/bridlewise/blob/main/tests/public/README.md) | 11/11 on a fresh clone |
+| [Product smoke suite](https://github.com/LLM-4-People/bridlewise/blob/main/tests/public/README.md) | Run `npm run test:public` after installing the [test dependencies](docs/testing.md#public-smoke-tests) |
 | [Testing-floor smoke suite](https://github.com/LLM-4-People/bridlewise-testing) | The floor's 2026-10-20 [tracker](https://github.com/LLM-4-People/bridlewise-testing/blob/main/docs/trackers/TASKS.md) records it green; the tracker is the state of record for the current count, and the larger prevention and benchmark floor lives there with extra prerequisites |
-| [Guardian tests](https://github.com/LLM-4-People/bridlewise/tree/main/engine/guardian/tests) | 40/40 in CI; 44/44 where the mount-namespace checks run; a skip is not a pass |
+| [Guardian tests](https://github.com/LLM-4-People/bridlewise/tree/main/engine/guardian/tests) | The test log shows which checks ran and which the host skipped |
 | [Release v0.0.3-preview](https://github.com/LLM-4-People/bridlewise/releases/tag/v0.0.3-preview) | Prerelease: source, cockpit, engine bundle, SPDX SBOMs, promotion receipt, verified SHA256SUMS, and build provenance attestation |
-| [Docs links](https://github.com/LLM-4-People/bridlewise/actions/workflows/docs-links.yml) | Relative Markdown links resolve in the tracked tree; the same check runs in CI |
+| [Docs links](https://github.com/LLM-4-People/bridlewise/actions/workflows/docs-links.yml) | The required workflow checks links and compares shared pages with the development repository |
 
 [Evidence, not vibes](https://llm-4-people.github.io/bridlewise/evidence/) gives the commands, the expected output, and a candid list of what none of this proves.
 
