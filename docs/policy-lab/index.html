@@ -1,9 +1,9 @@
 ---
 layout: null
 title: "Policy lab: the gate before the engine"
-description: "An illustrative, interactive model of Bridlewise's pre-admission governance gate. Toggle capabilities, try an action, and read the typed refusal. Not connected to the engine."
 permalink: /policy-lab/
 sitemap: true
+description: "Change permissions in the Bridlewise policy lab to see why a simulated file edit succeeds or fails."
 ---
 
 <!DOCTYPE html>
@@ -13,14 +13,14 @@ sitemap: true
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Policy lab: the gate before the engine">
-  <meta property="og:description" content="An illustrative governance console for Bridlewise. Toggle capabilities, try an action, and read the typed refusal. Not connected to the engine.">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:image" content="https://llm-4-people.github.io/bridlewise/assets/social-preview.png">
+  <meta property="og:image" content="{{ page.image | absolute_url }}">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0d11">
-  <title>Governance Lab — Bridlewise</title>
-  <meta name="description" content="An illustrative, interactive model of Bridlewise's pre-admission governance gate. It is not connected to the engine.">
+  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%230b0d11'/%3E%3Cpath d='M5 21V3M19 21V3M5 8h14' stroke='%238fd3ff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="policy-lab.css">
 </head>
@@ -30,13 +30,13 @@ sitemap: true
   <div class="page">
     <header class="masthead">
       <div class="masthead-inner">
-        <a class="brand" href="#top" aria-label="Bridlewise Governance Lab, back to top">
+        <a class="brand" href="#top">
           <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
             <path d="M5 21V3M19 21V3M5 8h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
           </svg>
-          <span class="brand-name">bridlewise</span>
+          <span class="brand-name">{{ site.title | escape }}</span>
           <span class="brand-slash" aria-hidden="true">/</span>
-          <span class="brand-page">Governance Lab</span>
+          <span class="brand-page">Policy lab<span class="sr-only">, back to top</span></span>
         </a>
 
         <nav class="nav" aria-label="Lab sections">
@@ -48,7 +48,7 @@ sitemap: true
 
         <p class="badge">
           <span class="badge-dot" aria-hidden="true"></span>
-          Illustrative · no engine connection
+          Simulation · no engine connection
         </p>
       </div>
     </header>
@@ -56,17 +56,17 @@ sitemap: true
     <main id="main" tabindex="-1">
       <section class="hero wrap" aria-labelledby="lab-title">
         <div class="hero-copy">
-          <p class="eyebrow">Developer preview <span aria-hidden="true">/</span> policy surface</p>
+          <p class="eyebrow">Developer preview <span aria-hidden="true">/</span> Policy lab</p>
           <h1 id="lab-title">The gate before the engine<span class="h1-dot">.</span></h1>
           <p class="lede">
-            Bridlewise does not run a capability because it exists. It runs only after the capability is
-            admitted, its dependencies hold, and the immutable safety floor still passes. This console is a
-            hands-on model of that order. It is explicitly illustrative, and it is never connected to the engine.
+            Try a file edit without changing any files. Turn on <a href="#audit-switch">Durable audit</a>,
+            then <a href="#mutation-switch">Repository mutation</a>. Choose
+            <a href="#try-edit">Write inside the project</a> to see the decision and its reason.
           </p>
           <ul class="posture-list" aria-label="Posture at a glance">
             <li>Deny by default</li>
             <li>Six required gates</li>
-            <li>Five-floor invariants</li>
+            <li>Five safety rules</li>
           </ul>
         </div>
 
@@ -101,11 +101,10 @@ sitemap: true
         <header class="section-head">
           <div class="section-heading">
             <p class="kicker"><span class="kicker-index">01</span> Admission</p>
-            <h2 id="gates-title">Six gates, one floor.</h2>
+            <h2 id="gates-title">Which actions can run?</h2>
             <p class="section-intro">
-              The ledger shows effective decisions, not intentions. Preflight is the root. Durable audit must be
-              admitted before any effect gate, because an unrecorded effect is a silent fallback. Every refusal is
-              typed and visible.
+              Keep preflight on to try the other gates. The lab requires durable audit before you can
+              enable writes, commands, network access or model calls.
             </p>
           </div>
           <button class="text-btn" id="reset-lab" type="button">
@@ -211,7 +210,7 @@ sitemap: true
                 <div class="cap-side">
                   <span class="decision" id="decision-repositoryMutation">deny</span>
                   <button class="switch" type="button" role="switch" aria-checked="false"
-                    aria-label="Repository mutation capability"
+                    id="mutation-switch" aria-label="Repository mutation capability"
                     aria-describedby="consequence-repositoryMutation refusal-repositoryMutation">
                     <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                   </button>
@@ -283,7 +282,7 @@ sitemap: true
                 <div class="cap-side">
                   <span class="decision" id="decision-durableAudit">deny</span>
                   <button class="switch" type="button" role="switch" aria-checked="false"
-                    aria-label="Durable audit capability"
+                    id="audit-switch" aria-label="Durable audit capability"
                     aria-describedby="consequence-durableAudit refusal-durableAudit">
                     <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                   </button>
@@ -384,7 +383,7 @@ sitemap: true
             <span class="action-desc">Read a project file</span>
             <span class="action-gate"><span class="gate-dot" aria-hidden="true"></span><span data-gate-label>preflight admitted</span></span>
           </button>
-          <button class="action" type="button" data-action="edit_file" data-gate="repositoryMutation">
+          <button class="action" type="button" id="try-edit" data-action="edit_file" data-gate="repositoryMutation">
             <span class="action-index" aria-hidden="true">A2</span>
             <span class="sr-only">Simulate </span><span class="action-code">edit_file</span>
             <span class="action-desc">Write inside the project</span>
@@ -423,15 +422,14 @@ sitemap: true
           <div class="outcome" id="outcome" data-state="idle" aria-live="polite" aria-atomic="true" aria-labelledby="outcome-title">
             <div class="outcome-top">
               <span class="micro" id="outcome-title">Last evaluation</span>
-              <span class="outcome-target" id="outcome-target">awaiting action</span>
+              <span class="outcome-target" id="outcome-target">Awaiting action</span>
             </div>
             <div class="outcome-main">
-              <p class="outcome-decision" id="outcome-decision">idle</p>
-              <code class="outcome-code" id="outcome-code">—</code>
+              <p class="outcome-decision" id="outcome-decision">Idle</p>
+              <code class="outcome-code" id="outcome-code">No code yet</code>
             </div>
             <p class="outcome-reason" id="outcome-reason">
-              Choose an action above. The gate will return either a typed refusal or a simulated success with a
-              recorded beat.
+              Choose an action above to see which gate allows or blocks it.
             </p>
             <p class="outcome-meta" id="outcome-meta">No beat recorded.</p>
           </div>
@@ -573,7 +571,7 @@ sitemap: true
     <footer class="footer">
       <div class="wrap footer-inner">
         <div>
-          <p class="footer-brand">bridlewise <span aria-hidden="true">/</span> governance lab</p>
+          <p class="footer-brand">{{ site.title | escape }} <span aria-hidden="true">/</span> Policy lab</p>
           <p class="footer-copy">An illustrative teaching instrument. Not connected to the engine.</p>
         </div>
         <div class="footer-meta">

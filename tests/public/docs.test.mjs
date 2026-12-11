@@ -30,6 +30,25 @@ test("The primary demo link and embedded run follow the same Pages mount", () =>
   assert.match(read("docs/_layouts/setup.html"), /id="setup-options"/u);
 });
 
+test("The policy lab shares its page metadata and links the edit guide to the controls", () => {
+  const lab = read("docs/policy-lab/index.html");
+  assert.ok(lab.includes("<title>{{ page.title | escape }} · {{ site.title | escape }}</title>"));
+  for (const field of ["title", "description"]) {
+    assert.ok(lab.includes(`property="og:${field}" content="{{ page.${field} | escape }}"`));
+  }
+  assert.ok(lab.includes(`property="og:image" content="{{ page.image | absolute_url }}"`));
+
+  const guide = lab.match(/<p class="lede">([\s\S]*?)<\/p>/u)?.[1];
+  assert.ok(guide);
+  const links = [...guide.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/gu)];
+  assert.deepEqual(links.map(([, id]) => id), ["audit-switch", "mutation-switch", "try-edit"]);
+  const buttons = [...lab.matchAll(/<button\b([^>]*)>[\s\S]*?<\/button>/gu)];
+  for (const [, id, label] of links) {
+    const control = buttons.find(([, attributes]) => attributes.includes(`id="${id}"`));
+    assert.ok(control?.[0].includes(label), `The guide must name the control at #${id}`);
+  }
+});
+
 test("the shipped surfaces are documented", () => {
   for (const path of [
     "docs/cli.md",
