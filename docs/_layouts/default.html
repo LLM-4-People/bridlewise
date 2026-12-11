@@ -87,19 +87,15 @@
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a class="demo-link" href="{{ site.data.guided_demo.path | relative_url }}">Try the demo</a>
         {% if site.testing_hub_url %}<a href="{{ site.testing_hub_url | relative_url }}" {% if page.url == '/' %}aria-current="page"{% endif %}>Build</a>{% endif %}
         <a href="{{ '/quickstart/' | relative_url }}" {% if page.url == '/quickstart/' %}aria-current="page"{% endif %}>Quickstart</a>
-        <a href="{{ '/run/' | relative_url }}" {% if page.url == '/run/' %}aria-current="page"{% endif %}>Run record</a>
         <a href="{{ '/policy-lab/' | relative_url }}" {% if page.url == '/policy-lab/' %}aria-current="page"{% endif %}>Policy lab</a>
         <a href="{{ '/architecture/' | relative_url }}" {% if page.url == '/architecture/' %}aria-current="page"{% endif %}>Architecture</a>
         <a href="{{ '/cli/' | relative_url }}" {% if page.url == '/cli/' %}aria-current="page"{% endif %}>CLI</a>
         <a href="{{ '/testing/' | relative_url }}" {% if page.url == '/testing/' %}aria-current="page"{% endif %}>Testing</a>
         {% if site.testing_floor_url %}<a href="{{ site.testing_floor_url | relative_url }}" {% if page.url == '/floor/' %}aria-current="page"{% endif %}>Floor</a>{% endif %}
-        <a href="{{ '/evidence/' | relative_url }}" {% if page.url == '/evidence/' %}aria-current="page"{% endif %}>Evidence</a>
         <a href="{{ '/security/' | relative_url }}" {% if page.url == '/security/' %}aria-current="page"{% endif %}>Security</a>
-        <a href="{{ '/design/' | relative_url }}" {% if page.url == '/design/' %}aria-current="page"{% endif %}>Design</a>
-        <a href="{{ '/roadmap/' | relative_url }}" {% if page.url == '/roadmap/' %}aria-current="page"{% endif %}>Roadmap</a>
-        <a href="{{ '/faq/' | relative_url }}" {% if page.url == '/faq/' %}aria-current="page"{% endif %}>FAQ</a>
       </nav>
 
       <div class="header-actions">
@@ -140,7 +136,7 @@
           </svg>
           <span class="brand-word">Bridlewise</span>
         </a>
-        <p>Every run, recorded.<br>Every tool, governed.</p>
+        <p>Review the changes your coding agent makes.</p>
         <p class="footer-fine">A local-first coding cockpit.<br>Experimental. Pre-1.0. Not audited.</p>
       </div>
 

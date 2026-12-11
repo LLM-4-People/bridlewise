@@ -18,6 +18,18 @@ test("the safety expectation is impossible to miss", () => {
   assert.match(readme, /AGPL-3\.0/);
 });
 
+test("The primary demo link and embedded run follow the same Pages mount", () => {
+  const layout = read("docs/_layouts/default.html");
+  const home = read("docs/index.md");
+  const nav = layout.match(/<nav\b[^>]*id="site-nav"[^>]*>([\s\S]*?)<\/nav>/u)?.[1];
+  const demo = "{{ site.data.guided_demo.path | relative_url }}";
+  assert.ok(nav?.includes(`href="${demo}"`), "Keep the guided demo in primary navigation");
+  assert.ok(home.includes(`src="${demo}?view=embedded"`));
+  assert.ok(home.includes(`href="${demo}"`), "Offer the full page outside the embedded view");
+  assert.ok(home.includes("{{ '/quickstart/' | relative_url }}#setup-options"));
+  assert.match(read("docs/_layouts/setup.html"), /id="setup-options"/u);
+});
+
 test("the shipped surfaces are documented", () => {
   for (const path of [
     "docs/cli.md",

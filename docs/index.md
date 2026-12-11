@@ -8,139 +8,51 @@ page_class: home
 
 <section class="hero hero-demo">
   <div class="hero-intro">
-    <h1>Review a <em>code change</em></h1>
-    <p class="lede">Bridlewise keeps a local record of tool calls and checks.</p>
+    <p class="eyebrow">Interactive demo <span class="dot" aria-hidden="true"></span> Recorded run</p>
+    <h1>Spot the <em>bug</em></h1>
+    <p class="lede">Which item does this function return? Start the example to inspect the fix and see why Bridlewise blocked a second edit.</p>
   </div>
 
   <div class="hero-workspace">
     <iframe class="hero-demo-frame" title="Try the guided Bridlewise example" src="{{ site.data.guided_demo.path | relative_url }}?view=embedded" height="544" data-demo-presentation="bridlewise-presentation-v1" loading="eager"></iframe>
     <noscript><p>Enable JavaScript to step through the example, or <a href="{{ '/quickstart/' | relative_url }}">read the Quickstart</a>.</p></noscript>
   </div>
-  <nav class="hero-links" aria-label="Other ways to explore the run">
+  <nav class="hero-links" aria-label="Demo and local setup">
     <a href="{{ site.data.guided_demo.path | relative_url }}">Open the full-page demo</a>
-    <a href="{{ '/run/' | relative_url }}">Original run timeline</a>
+    <a href="{{ '/quickstart/' | relative_url }}#setup-options">Set up your own task locally</a>
   </nav>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <p class="eyebrow">The flight recorder</p>
-    <h2>A run has eight beats. The repository keeps them.</h2>
-  </div>
-  <div class="prose">
-    <p>Most coding agents leave the interesting part in a provider's logs: which tool was called, what it changed, which check moved, and what the system decided not to allow. Bridlewise makes that part the primary surface. A run executes once, persists its stream, and can be reopened without starting a second execution.</p>
-    <p>The same sequence describes the project's own public record. Intent becomes a README; boundary becomes a security policy; tool becomes a workflow; effect becomes a release; check becomes CI; finding becomes an issue; decision becomes a discussion or a decision record; release becomes the artifact you can inspect.</p>
-  </div>
-
-  <div class="prose">
-    <table>
-      <thead>
-        <tr><th>Beat</th><th>What the record holds</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>1 · Intent</strong></td><td>The prompt, project, model, and plan describe what the run is trying to do.</td></tr>
-        <tr><td><strong>2 · Boundary</strong></td><td>The provider, tool registry, policy, project root, and confinement decision.</td></tr>
-        <tr><td><strong>3 · Tool</strong></td><td>The registered tool, typed arguments, and the pre-dispatch gate's answer.</td></tr>
-        <tr><td><strong>4 · Effect</strong></td><td>A file diff, command result, or process effect, with a rollback handle where one exists.</td></tr>
-        <tr><td><strong>5 · Check</strong></td><td>The check, its before-and-after state, and the delta that actually moved.</td></tr>
-        <tr><td><strong>6 · Finding</strong></td><td>What a check or detector found, with its source and derivation.</td></tr>
-        <tr><td><strong>7 · Decision</strong></td><td>Whether to allow, deny, stop, retry, or escalate, including any refusal code.</td></tr>
-        <tr><td><strong>8 · Release</strong></td><td>What leaves the harness: a diff, a report, a commit, or a published artifact.</td></tr>
-      </tbody>
-    </table>
-    <p><a href="{{ '/github/' | relative_url }}">See how each beat maps to a GitHub surface →</a> · <a href="{{ '/glossary/' | relative_url }}">Keep the vocabulary sharp →</a></p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <p class="eyebrow">Three doors</p>
-    <h2>Run it. Read the record. Audit the limits.</h2>
-    <p class="section-lede">Pick the door that matches what you need to know. None of them requires trusting the marketing copy.</p>
-  </div>
-  <div class="feature-grid">
-    <article class="feature">
-      <p class="feature-kicker">01 · Run it</p>
-      <h3>Start on a disposable copy</h3>
-      <p>Node 24, a provider you can revoke, and a repository you can lose. The quickstart is explicit about the config mode, the ports, and the first account.</p>
-      <p><a href="{{ '/quickstart/' | relative_url }}">Quickstart</a> · <a href="{{ '/cli/' | relative_url }}">CLI reference</a> · <a href="{{ '/codespaces/' | relative_url }}">Codespace</a></p>
-    </article>
-    <article class="feature">
-      <p class="feature-kicker">02 · Read the record</p>
-      <h3>Inspect a run, then the project</h3>
-      <p>The interactive run is a synthetic record you can explore. The GitHub map shows how the project records its own checks, findings, and releases.</p>
-      <p><a href="{{ '/run/' | relative_url }}">Interactive run</a> · <a href="{{ '/policy-lab/' | relative_url }}">Policy lab</a> · <a href="{{ '/github/' | relative_url }}">GitHub map</a> · <a href="{{ '/evidence/' | relative_url }}">Evidence</a></p>
-    </article>
-    <article class="feature">
-      <p class="feature-kicker">03 · Audit the limits</p>
-      <h3>Read what is not proven</h3>
-      <p>The threat model, the gap register, and a reading map that goes from 90 seconds to a security review. The warning is part of the product.</p>
-      <p><a href="{{ '/security/' | relative_url }}">Security and limits</a> · <a href="{{ '/known-issues/' | relative_url }}">Known issues</a> · <a href="{{ '/reading-map/' | relative_url }}">Reading map</a></p>
-    </article>
-  </div>
 </section>
 
 <section class="section section-wide">
   <div class="section-head">
-    <h2>Explore the run and its checks</h2>
-    <p class="section-lede">The run timeline and policy lab use example data in your browser. To inspect the project's published checks and decisions, open the GitHub map.</p>
+    <h2>What can an agent do?</h2>
+    <p class="section-lede">Bridlewise records which tools an agent asks to use, what the project allows and which files change. Try these simulations in your browser. Neither one touches your files.</p>
   </div>
-  <div class="feature-grid">
-    <article class="feature">
-      <h3>Trace a request in run 0001</h3>
-      <p>Select an event to see what triggered it, read the recorded test for unauthenticated requests, or inspect a redacted tool result.</p>
-      <p><a href="{{ '/run/' | relative_url }}">Enter the run record →</a></p>
-    </article>
-    <article class="feature">
-      <h3>Try a policy decision</h3>
-      <p>Change a capability and try the same action again. The receipt explains the decision. The safety floor stays in place throughout the example.</p>
-      <p><a href="{{ '/policy-lab/' | relative_url }}">Open the policy lab →</a></p>
-    </article>
-    <article class="feature">
-      <h3>Inspect the project on GitHub</h3>
-      <p>Find the workflow that ran a check, the issue that records a finding, or the release that shipped a change.</p>
-      <p><a href="{{ '/github/' | relative_url }}">Read the GitHub map →</a></p>
-    </article>
-  </div>
-
   <div class="screenshot-grid">
     <figure class="screenshot">
-      <img src="{{ '/assets/run-record-preview.png' | relative_url }}" alt="Run 0001 shows an eight-beat timeline with a test for unauthenticated requests open in the inspector">
-      <figcaption><strong>Run 0001.</strong> Follow a tool call through the example timeline. <a href="{{ '/run/' | relative_url }}">Explore the timeline →</a></figcaption>
+      <a href="{{ '/policy-lab/' | relative_url }}">
+        <img loading="lazy" src="{{ '/assets/policy-lab-preview.png' | relative_url }}" alt="Policy controls beside the decision for a sample request">
+        <span>Try a policy decision</span>
+      </a>
+      <figcaption>Change a permission and repeat the same request. Compare the two decisions to see which rule applies.</figcaption>
     </figure>
     <figure class="screenshot">
-      <img src="{{ '/assets/policy-lab-preview.png' | relative_url }}" alt="The illustrative governance lab, showing capability gates, a preflight receipt, action probes, and the immutable safety floor">
-      <figcaption><strong>Policy lab.</strong> Inspect the six capability gates and the actions they govern. <a href="{{ '/policy-lab/' | relative_url }}">Try the policy lab →</a></figcaption>
+      <a href="{{ '/run/' | relative_url }}">
+        <img loading="lazy" src="{{ '/assets/run-record-preview.png' | relative_url }}" alt="Timeline with a test for unauthenticated requests open in the inspector">
+        <span>Explore the original run timeline</span>
+      </a>
+      <figcaption>Select an event to find the tool call that triggered it. Follow the edit to the test for unauthenticated requests.</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="section">
   <div class="section-head">
-    <p class="eyebrow">What is in the tree</p>
-    <h2>Small surface, real machinery.</h2>
+    <h2>Follow a change on GitHub</h2>
   </div>
-  <div class="feature-grid">
-    <article class="feature">
-      <p class="feature-kicker">01 · Provenance</p>
-      <h3>A causal run stream</h3>
-      <p>Turns, tool beats, effects, checks, and findings in one ordered record. A second viewer reads the record; it does not fork the run.</p>
-    </article>
-    <article class="feature">
-      <p class="feature-kicker">02 · Governance</p>
-      <h3>Typed blockers, no silent fallback</h3>
-      <p>An unconfigured adapter names what is missing. A ghost tool is refused before dispatch. A blocked action stays blocked; it does not become a plausible substitute.</p>
-    </article>
-    <article class="feature">
-      <p class="feature-kicker">03 · Safety</p>
-      <h3>Gates before and during the turn</h3>
-      <p>Pre-dispatch schema and loop checks, streaming bias and deviation detectors, an artifact sandbox check, and Landlock confinement for shell commands on Linux.</p>
-    </article>
-    <article class="feature">
-      <p class="feature-kicker">04 · Locality</p>
-      <h3>Your machine is the boundary</h3>
-      <p>The server binds to <code>127.0.0.1</code>. State is local SQLite. Sensitive fields are encrypted, and database keys live outside every checkout.</p>
-    </article>
+  <div class="prose">
+    <p>Open a <a href="{{ site.repository_url }}/pulls?q=is%3Apr+is%3Amerged">merged pull request</a>. Compare the patch in <strong>Files changed</strong> with the jobs in <strong>Checks</strong>. Which behavior did those jobs test?</p>
+    <p>The <a href="{{ '/github/' | relative_url }}">GitHub guide</a> connects checks to issues, decisions and releases. The <a href="{{ '/evidence/' | relative_url }}">evidence guide</a> explains what each result proves.</p>
   </div>
 </section>
 
@@ -152,19 +64,19 @@ page_class: home
 
   <div class="screenshot-grid">
     <figure class="screenshot">
-      <img src="{{ '/assets/cockpit-flow.png' | relative_url }}" alt="Chat shows a completed file read and a reply explaining how the server checks a request">
+      <img loading="lazy" src="{{ '/assets/cockpit-flow.png' | relative_url }}" alt="Chat shows a completed file read and a reply explaining how the server checks a request">
       <figcaption><strong>Flow.</strong> Read the conversation alongside its tool calls.</figcaption>
     </figure>
     <figure class="screenshot">
-      <img src="{{ '/assets/cockpit-switch.png' | relative_url }}" alt="The switch shows projects and recent conversations with measured outcomes">
+      <img loading="lazy" src="{{ '/assets/cockpit-switch.png' | relative_url }}" alt="The switch shows projects and recent conversations with measured outcomes">
       <figcaption><strong>Switch.</strong> Reopen a project or a recent conversation.</figcaption>
     </figure>
     <figure class="screenshot">
-      <img src="{{ '/assets/cockpit-instruments.png' | relative_url }}" alt="Instruments reports 271 measured signals, with controls to pin a reading or ask about it">
+      <img loading="lazy" src="{{ '/assets/cockpit-instruments.png' | relative_url }}" alt="Instruments shows measured signals, with controls to pin a reading or ask about it">
       <figcaption><strong>Instruments.</strong> Pin a reading or ask what it measures.</figcaption>
     </figure>
     <figure class="screenshot">
-      <img src="{{ '/assets/cockpit-settings.png' | relative_url }}" alt="The settings room indexes settings with their current values">
+      <img loading="lazy" src="{{ '/assets/cockpit-settings.png' | relative_url }}" alt="The settings room indexes settings with their current values">
       <figcaption><strong>Settings.</strong> Find a setting and inspect its current value.</figcaption>
     </figure>
   </div>
@@ -172,23 +84,16 @@ page_class: home
 
 <section class="section">
   <div class="section-head">
-    <p class="eyebrow">Before you run it</p>
-    <h2>This is a preview, not a product.</h2>
+    <h2>Run your first local task</h2>
+    <p class="section-lede">To send your own prompt, install Bridlewise with Node 24, start the local server and connect a model provider. Use a disposable project and a key you can revoke.</p>
   </div>
   <div class="callout warning">
-    <p><strong>Do not use Bridlewise on proprietary, regulated, client-confidential, or production code.</strong> The engine is pre-admission: <code>harnessReady</code> is <code>false</code>, interactive capabilities remain behind an open governance gate, and there has been no security audit. Expect breaking changes and data loss. Run on a disposable copy, with revocable credentials and your own backups.</p>
-    <p><a href="{{ '/security/' | relative_url }}">Read the threat model and the limits →</a></p>
+    <p><strong>Developer preview. Keep sensitive, proprietary, regulated and production code out of the harness.</strong> The preview has not had a security audit. Expect breaking changes and possible data loss. Make a backup before you start.</p>
+    <p><a href="{{ '/security/' | relative_url }}">Review the limits</a> · <a href="{{ '/known-issues/' | relative_url }}">Check known issues</a></p>
   </div>
-</section>
-
-<section class="section cta">
-  <p class="eyebrow">Local setup</p>
-  <h2>Clone it. Read the record. Tell us what breaks.</h2>
-  <p>Install with Node 24, start the loopback server, create the first account, and point it at a disposable repository. If the evidence does not match the claim, that is a bug worth reporting.</p>
   <div class="actions">
-    <a class="button primary" href="{{ '/quickstart/' | relative_url }}">Quickstart</a>
-    <a class="button" href="{{ '/github/' | relative_url }}">The repository as a run record</a>
-    <a class="button" href="{{ '/known-issues/' | relative_url }}">Known issues</a>
-    <a class="button" href="https://github.com/LLM-4-People/bridlewise-testing">Development floor</a>
+    <a class="button primary" href="{{ '/quickstart/' | relative_url }}">Install locally</a>
+    <a class="button" href="{{ '/codespaces/' | relative_url }}">Prepare a GitHub workspace</a>
+    <a class="button" href="{{ site.testing_url }}">Contribute on GitHub</a>
   </div>
 </section>
