@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bridlewise Governance Lab — illustrative interaction model.
+   The policy lab simulates capability checks in the browser.
    No network requests, storage, or engine calls. All state is page-local.
    ========================================================================== */
 
@@ -175,6 +175,9 @@
     dom.outcomeCode = document.getElementById("outcome-code");
     dom.outcomeReason = document.getElementById("outcome-reason");
     dom.outcomeMeta = document.getElementById("outcome-meta");
+    dom.idleOutcome = [
+      dom.outcomeTarget, dom.outcomeDecision, dom.outcomeCode, dom.outcomeReason, dom.outcomeMeta
+    ].map(element => [element, element.textContent]);
     dom.reset = document.getElementById("reset-lab");
     dom.switches = Array.from(document.querySelectorAll(".switch"));
     dom.actions = Array.from(document.querySelectorAll(".action"));
@@ -1022,12 +1025,9 @@
 
   function resetOutcome() {
     dom.outcome.dataset.state = "idle";
-    dom.outcomeTarget.textContent = "awaiting action";
-    dom.outcomeDecision.textContent = "idle";
-    dom.outcomeCode.textContent = "—";
-    dom.outcomeReason.textContent =
-      "Choose an action above. The gate will return either a typed refusal or a simulated success with a recorded beat.";
-    dom.outcomeMeta.textContent = "No beat recorded.";
+    for (const [element, text] of dom.idleOutcome) {
+      element.textContent = text;
+    }
   }
 
   function resetLab() {
@@ -1150,7 +1150,6 @@
     bindEvents();
     syncUI();
     renderBeats();
-    resetOutcome();
     updateReceipt();
   }
 

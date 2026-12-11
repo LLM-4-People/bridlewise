@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bridlewise Governance Lab
+   Styles for the Bridlewise policy lab.
    A standalone, illustrative policy console. Carbon ground, instrument rules,
    one live hue. No external assets, fonts, or network dependencies.
    ========================================================================== */
@@ -268,6 +268,12 @@ h1 {
   font-size: 16.5px;
   line-height: 1.65;
   color: var(--muted);
+}
+
+.lede a {
+  color: var(--beam);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .posture-list {
@@ -1973,6 +1979,9 @@ h1 {
 
 @media (max-width: 640px) {
   .masthead-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     padding-top: 14px;
     padding-bottom: 12px;
     gap: 10px 14px;
@@ -1988,12 +1997,14 @@ h1 {
   }
 
   .badge {
-    justify-self: start;
     white-space: normal;
     font-size: 9px;
   }
 
   .nav {
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
     gap: 18px;
   }
 
