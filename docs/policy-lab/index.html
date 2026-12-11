@@ -11,16 +11,9 @@ description: "Change permissions in the Bridlewise policy lab to see why a simul
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="{{ page.title | escape }}">
-  <meta property="og:description" content="{{ page.description | escape }}">
-  <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:image" content="{{ page.image | absolute_url }}">
+  {% include example-meta.html %}
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0d11">
-  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
-  <meta name="description" content="{{ page.description | escape }}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%230b0d11'/%3E%3Cpath d='M5 21V3M19 21V3M5 8h14' stroke='%238fd3ff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="policy-lab.css">
 </head>
@@ -30,33 +23,20 @@ description: "Change permissions in the Bridlewise policy lab to see why a simul
   <div class="page">
     <header class="masthead">
       <div class="masthead-inner">
-        <a class="brand" href="#top">
-          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path d="M5 21V3M19 21V3M5 8h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-          </svg>
-          <span class="brand-name">{{ site.title | escape }}</span>
-          <span class="brand-slash" aria-hidden="true">/</span>
-          <span class="brand-page">Policy lab<span class="sr-only">, back to top</span></span>
-        </a>
-
+        {% include example-nav.html %}
         <nav class="nav" aria-label="Lab sections">
           <a href="#gates">Gates</a>
           <a href="#actions">Actions</a>
           <a href="#floor">Safety floor</a>
           <a href="#scope">Scope</a>
         </nav>
-
-        <p class="badge">
-          <span class="badge-dot" aria-hidden="true"></span>
-          Simulation · no engine connection
-        </p>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
       <section class="hero wrap" aria-labelledby="lab-title">
         <div class="hero-copy">
-          <p class="eyebrow">Developer preview <span aria-hidden="true">/</span> Policy lab</p>
+          <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Simulation · no engine connection</p>
           <h1 id="lab-title">The gate before the engine<span class="h1-dot">.</span></h1>
           <p class="lede">
             Try a file edit without changing any files. Turn on <a href="#audit-switch">Durable audit</a>,
@@ -576,7 +556,7 @@ description: "Change permissions in the Bridlewise policy lab to see why a simul
         </div>
         <div class="footer-meta">
           <p>Developer preview · not production-ready · not for sensitive code.</p>
-          <a href="../">Back to the logbook <span aria-hidden="true">←</span></a>
+          <a href="{{ '/' | relative_url }}">Home <span aria-hidden="true">←</span></a>
           <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </div>

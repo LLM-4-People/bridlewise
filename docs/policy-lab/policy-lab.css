@@ -135,46 +135,12 @@ pre {
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 18px var(--pad);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: 10px var(--pad);
+  display: flex;
   align-items: center;
-  gap: 24px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  text-decoration: none;
-  color: var(--ink);
-  justify-self: start;
-}
-
-.brand-mark {
-  color: var(--beam);
-  flex: none;
-}
-
-.brand-name {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.brand-slash {
-  color: var(--muted-dim);
-  font-family: var(--mono);
-  font-size: 12px;
-}
-
-.brand-page {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  white-space: nowrap;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .nav {
@@ -202,8 +168,7 @@ pre {
 }
 
 .badge {
-  justify-self: end;
-  margin: 0;
+  margin: 0 0 22px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -213,7 +178,6 @@ pre {
   font-family: var(--mono);
   font-size: 10px;
   line-height: 1.3;
-  white-space: nowrap;
 }
 
 .badge-dot {
@@ -232,19 +196,6 @@ pre {
   gap: clamp(40px, 6vw, 96px);
   padding-top: clamp(56px, 7vw, 92px);
   padding-bottom: clamp(48px, 6vw, 80px);
-}
-
-.eyebrow {
-  margin: 0 0 22px;
-  font-size: 11px;
-  font-weight: 560;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-
-.eyebrow span {
-  color: var(--muted-dim);
-  margin: 0 6px;
 }
 
 h1 {
@@ -1856,26 +1807,12 @@ h1 {
 }
 
 @media (max-width: 980px) {
-  .masthead-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
     border-top: 1px solid var(--line-soft);
     padding-top: 8px;
-  }
-
-  .badge {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .brand {
-    grid-column: 1;
-    grid-row: 1;
   }
 
   .console-grid {
@@ -1978,34 +1915,8 @@ h1 {
 }
 
 @media (max-width: 640px) {
-  .masthead-inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    padding-top: 14px;
-    padding-bottom: 12px;
-    gap: 10px 14px;
-  }
-
-  .brand {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .brand-page {
-    font-size: 11px;
-  }
-
-  .badge {
-    white-space: normal;
-    font-size: 9px;
-  }
-
   .nav {
-    order: 1;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    gap: 18px;
+    gap: 0 18px;
   }
 
   .nav a {

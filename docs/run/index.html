@@ -1,9 +1,9 @@
 ---
 layout: null
 title: "Run 0001 · trace the request boundary"
-description: "An illustrative, interactive Bridlewise run record. Eight causal beats, governed tools, a typed refusal, and a redaction. Synthetic data; no live model or engine connection."
 permalink: /run/
 sitemap: true
+description: "Follow eight steps in a simulated coding run to see which tools ran, what changed and why the policy blocked a commit."
 ---
 
 <!doctype html>
@@ -11,16 +11,9 @@ sitemap: true
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="Run 0001 · trace the request boundary">
-  <meta property="og:description" content="An illustrative Bridlewise run record: eight causal beats, a governed tool, a typed refusal, and a redaction. Synthetic; not a live engine.">
-  <meta property="og:url" content="{{ page.url | absolute_url }}">
-  <meta property="og:image" content="https://llm-4-people.github.io/bridlewise/assets/social-preview.png">
+  {% include example-meta.html %}
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0b0d11">
-  <meta name="description" content="An illustrative, interactive Bridlewise run record. Synthetic data, no live model, no engine connection.">
-  <title>Run 0001 · trace the request boundary · Bridlewise</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0d11'/%3E%3Cpath d='M8 22V10h4l4 7 4-7h4v12' fill='none' stroke='%238fd3ff' stroke-width='2'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -40,12 +33,7 @@ sitemap: true
 
   <div class="frame">
     <header class="topbar">
-      <div class="brand" aria-label="Bridlewise run record">
-        <span class="brand__mark" aria-hidden="true">BW</span>
-        <span class="brand__name">bridlewise</span>
-        <span class="brand__rule" aria-hidden="true">/</span>
-        <span class="brand__section">run record</span>
-      </div>
+      {% include example-nav.html %}
       <p class="topbar__preview">Docs preview · offline</p>
       <div class="topbar__actions">
         <button class="control" id="shortcuts-open" type="button" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-controls="shortcuts-dialog" title="Keyboard shortcuts (?)">
@@ -53,7 +41,7 @@ sitemap: true
           <kbd aria-hidden="true">?</kbd>
         </button>
         <button class="control" id="theme-toggle" type="button" aria-label="Switch to the logbook light theme">
-          <span class="control__dim">theme</span>
+          <span class="control__dim">Theme</span>
           <span id="theme-label">logbook</span>
         </button>
       </div>
@@ -167,7 +155,7 @@ sitemap: true
 
     <footer class="foot">
       <p class="foot__notice">Illustrative record for the Bridlewise docs. Not produced by the engine and not a live model run. All names and values are synthetic.</p>
-      <p class="foot__preview"><a class="foot__back" href="../">← Back to the logbook</a> · Developer preview · pre-admission · <code>harnessReady: false</code> · not for sensitive code.</p>
+      <p class="foot__preview"><a class="foot__back" href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> Home</a> · Developer preview · pre-admission · <code>harnessReady: false</code> · not for sensitive code.</p>
       <p class="foot__schema">Schema <span>run-record/demo@1</span> · <span id="footer-beat-count">8 beats</span> · no network requests</p>
     </footer>
 
