@@ -8,7 +8,8 @@ sitemap: false
 {%- assign separator = "" -%}
 {%- for p in pages -%}
   {%- if p.title and p.url != "/search.json" and p.url != "/404.html" -%}
-    {{ separator }}{"title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"description":{{ p.description | default: "" | jsonify }}
+    {%- capture search_title -%}{% include page-title.html page=p %}{%- endcapture -%}
+    {{ separator }}{"title":{{ search_title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"description":{{ p.description | default: "" | jsonify }}
     {%- if p.search_content -%}
       ,"content":{{ p.content | markdownify | strip_html | normalize_whitespace | jsonify }}
     {%- endif -%}

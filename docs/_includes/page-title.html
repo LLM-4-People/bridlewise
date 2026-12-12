@@ -1,0 +1,5 @@
+{%- if include.page.run_record -%}
+  Run {{ site.data.run_record.run.id }} · {{ site.data.run_record.run.title }}
+{%- else -%}
+  {{ include.page.title }}
+{%- endif -%}
