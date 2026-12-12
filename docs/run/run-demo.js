@@ -188,8 +188,8 @@
     }, 0);
 
     dom.gateCounts.innerHTML =
-      '<div class="gate__count"><span>Refusals</span><strong>' + pad(refusals, 2) + "</strong></div>" +
-      '<div class="gate__count"><span>Redactions</span><strong>' + pad(redactions, 2) + "</strong></div>";
+      '<div class="gate__count"><span>Refusals</span><strong>' + escapeHtml(pad(refusals, 2)) + "</strong></div>" +
+      '<div class="gate__count"><span>Redactions</span><strong>' + escapeHtml(pad(redactions, 2)) + "</strong></div>";
   }
 
   function renderTimeline() {
@@ -256,7 +256,7 @@
       '<div class="fact">' +
         '<span class="fact__label">Type</span>' +
         '<span class="fact__value">' + escapeHtml(beat.label) + "</span>" +
-        '<span class="fact__sub">Beat ' + escapeHtml(beat.seq) + " / " + pad(RECORD.beats.length, 2) + "</span>" +
+        '<span class="fact__sub">Beat ' + escapeHtml(beat.seq) + " / " + escapeHtml(pad(RECORD.beats.length, 2)) + "</span>" +
       "</div>" +
       '<div class="fact">' +
         '<span class="fact__label">Timestamp</span>' +
@@ -308,7 +308,7 @@
       '<ol class="plan">' +
         detail.plan.map(function (step, index) {
           return '<li class="plan__item">' +
-            '<span class="plan__num">' + pad(index + 1, 2) + "</span>" +
+            '<span class="plan__num">' + escapeHtml(pad(index + 1, 2)) + "</span>" +
             "<div>" +
               '<div class="plan__title">' + escapeHtml(step.title) + "</div>" +
               '<p class="plan__detail">' + escapeHtml(step.detail) + "</p>" +
@@ -317,15 +317,6 @@
         }).join("") +
       "</ol>" +
     "</section>";
-  }
-
-  function renderCodeFrame(label, tag, content, extraClass) {
-    return '<div class="code-frame ' + (extraClass || "") + '">' +
-      '<div class="code-frame__head"><span>' + escapeHtml(label) + "</span>" +
-        (tag ? '<span class="code-frame__tag">' + escapeHtml(tag) + "</span>" : "") +
-      "</div>" +
-      "<pre><code>" + content + "</code></pre>" +
-    "</div>";
   }
 
   function renderTool(beat) {
@@ -373,14 +364,14 @@
       if (raw.charAt(0) === "+") {
         const number = newLine;
         newLine += 1;
-        return '<div class="diff__line diff__line--add"><span class="diff__num">' + number + '</span><span class="diff__sign">+</span><span class="diff__code">' + escapeHtml(raw.slice(1)) + "</span></div>";
+        return '<div class="diff__line diff__line--add"><span class="diff__num">' + escapeHtml(number) + '</span><span class="diff__sign">+</span><span class="diff__code">' + escapeHtml(raw.slice(1)) + "</span></div>";
       }
       if (raw.charAt(0) === "-") {
         return '<div class="diff__line diff__line--del"><span class="diff__num"></span><span class="diff__sign">−</span><span class="diff__code">' + escapeHtml(raw.slice(1)) + "</span></div>";
       }
       const number = newLine;
       newLine += 1;
-      return '<div class="diff__line diff__line--context"><span class="diff__num">' + number + '</span><span class="diff__sign"></span><span class="diff__code">' + escapeHtml(raw) + "</span></div>";
+      return '<div class="diff__line diff__line--context"><span class="diff__num">' + escapeHtml(number) + '</span><span class="diff__sign"></span><span class="diff__code">' + escapeHtml(raw) + "</span></div>";
     }).join("");
 
     return '<section class="detail-block" aria-label="File effect diff">' +
@@ -388,7 +379,7 @@
       '<div class="code-frame diff-frame">' +
         '<div class="code-frame__head">' +
           '<span class="diff-path">' + escapeHtml(effect.file) + "</span>" +
-          '<span class="diff-stat">+' + effect.additions + '<span class="del">−' + effect.deletions + "</span></span>" +
+          '<span class="diff-stat">+' + escapeHtml(effect.additions) + '<span class="del">−' + escapeHtml(effect.deletions) + "</span></span>" +
         "</div>" +
         '<div class="diff" role="group" aria-label="Diff for ' + escapeHtml(effect.file) + '">' + lines + "</div>" +
       "</div>" +
@@ -853,7 +844,7 @@
     const query = dom.filter.value.trim().toLowerCase();
     const visible = [];
     RECORD.beats.forEach(function (beat) {
-      const item = dom.beatList.querySelector('.beat[data-beat-id="' + beat.id + '"]');
+      const item = document.getElementById("beat-" + beat.id)?.closest(".beat");
       const matches = !query || (searchIndex.get(beat.id) || "").indexOf(query) !== -1;
       if (item) {
         item.hidden = !matches;
@@ -1126,6 +1117,9 @@
   function initialise() {
     // The built page carries the record so opening it offline needs no request.
     RECORD = JSON.parse(document.getElementById("run-record").textContent);
+    if (!Array.isArray(RECORD.beats) || RECORD.beats.length === 0) {
+      throw new TypeError("The run record needs a nonempty array of beats.");
+    }
     for (const beat of RECORD.beats) {
       beatMap.set(beat.id, beat);
     }

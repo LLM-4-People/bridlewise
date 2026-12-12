@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 import { checkDocsLinks } from "../../scripts/check-docs-links.mjs";
 
@@ -94,6 +95,28 @@ test("The offline timeline and the downloadable record use the same data", () =>
   assert.ok(script.includes('JSON.parse(document.getElementById("run-record").textContent)'));
   assert.ok(!script.includes(record.schema));
   assert.doesNotMatch(script, /\bfetch\s*\(/u);
+});
+
+test("The run viewer rejects missing beats before rendering and escapes counts in markup", () => {
+  const script = read("docs/run/run-demo.js");
+  for (const beats of [[], { length: 2 }]) {
+    const list = {};
+    const record = { textContent: JSON.stringify({ beats }) };
+    const errors = [];
+    runInNewContext(script, {
+      window: { matchMedia: () => ({}) },
+      document: {
+        getElementById: id => ({ "run-record": record, "beat-list": list })[id],
+        querySelector: () => null,
+      },
+      console: { error: (_, error) => errors.push(error.message) },
+    });
+    assert.deepEqual(errors, ["The run record needs a nonempty array of beats."]);
+    assert.match(list.innerHTML, /could not be rendered/u);
+  }
+  for (const count of ["pad(RECORD.beats.length, 2)", "pad(refusals, 2)", "pad(redactions, 2)", "effect.additions", "effect.deletions"]) {
+    assert.ok(script.includes(`escapeHtml(${count})`), `Escape ${count} before inserting it into markup`);
+  }
 });
 
 test("the shipped surfaces are documented", () => {
