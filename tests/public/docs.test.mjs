@@ -64,6 +64,50 @@ test("The policy lab links the edit guide to the controls", () => {
   }
 });
 
+function policyLab() {
+  // Expose the page's private receipt functions only in this isolated test.
+  const source = read("docs/policy-lab/policy-lab.js").replace(/\}\)\(\);\s*$/u,
+    "return { buildReceipt, receiptView, compareReceipts, state, FLOOR_RULES }; })();");
+  return runInNewContext(source, { TextEncoder, document: { readyState: "loading", addEventListener() {} } });
+}
+
+test("The receipt follows the gate model and highlights the actual changed lines", () => {
+  const { buildReceipt, compareReceipts, state, FLOOR_RULES } = policyLab();
+  const initial = buildReceipt();
+  assert.equal(initial.receipt.floor.rules, Object.keys(FLOOR_RULES).length);
+  assert.equal(initial.text, JSON.stringify(initial.receipt, null, 2));
+  assert.equal(initial.lines.map(line => line.text).join("\n"), initial.text);
+  state.caps.durableAudit = true;
+  const next = buildReceipt();
+  const changes = compareReceipts(initial, next);
+  assert.deepEqual(Array.from(changes, change => change.label), [
+    "stage", "durableAudit.decision", "durableAudit.refusalCode", "counts.allowed", "counts.denied", "receiptHash",
+  ]);
+  for (const change of changes) {
+    assert.equal(next.text.split("\n")[change.index], change.newText);
+  }
+  state.caps.durableAudit = false;
+  assert.equal(buildReceipt().text, initial.text);
+});
+
+test("New receipt fields retain their JSON types and distinct paths", () => {
+  const { receiptView, compareReceipts } = policyLab();
+  const before = { "a/b": true, a: { b: false }, nested: [null, {}, [], { note: 'a "quote"\nand a slash /' }] };
+  const after = { ...before, "a/b": false, nested: [null, {}, [], { note: null }], extra: [] };
+  const first = receiptView(before);
+  const next = receiptView(after);
+  assert.equal(first.lines.map(line => line.text).join("\n"), JSON.stringify(before, null, 2));
+  assert.equal(compareReceipts(first, receiptView(JSON.parse(first.text))).length, 0);
+  const changes = compareReceipts(first, next);
+  assert.deepEqual(Array.from(changes, change => change.label), ['["a/b"]', "nested[3].note", "extra"]);
+  assert.deepEqual(Array.from(next.lines[changes[1].index].path), ["nested", 3, "note"]);
+  assert.equal(changes[2].oldText, null);
+  const removed = compareReceipts(next, first).at(-1);
+  assert.equal(removed.label, "extra");
+  assert.equal(removed.index, -1);
+  assert.equal(removed.newText, null);
+});
+
 test("The offline timeline and the downloadable record use the same data", () => {
   const source = read("docs/_data/run_record.json");
   const record = JSON.parse(source);
