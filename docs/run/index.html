@@ -1,9 +1,10 @@
 ---
 layout: null
-title: "Run 0001 · trace the request boundary"
+title: Run record
+run_record: true
 permalink: /run/
 sitemap: true
-description: "Follow eight steps in a simulated coding run to see which tools ran, what changed and why the policy blocked a commit."
+description: "See which tools ran, what changed and why the policy blocked a commit in this simulated coding run."
 ---
 
 <!doctype html>
@@ -31,6 +32,8 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
 <body>
   <a class="skip-link" href="#timeline-heading">Skip to the causal timeline</a>
 
+  {% assign record = site.data.run_record %}
+  {% capture beat_count %}{{ record.beats.size }} beat{% unless record.beats.size == 1 %}s{% endunless %}{% endcapture %}
   <div class="frame">
     <header class="topbar">
       {% include example-nav.html %}
@@ -55,15 +58,15 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
       <div class="runhead__layout">
         <div class="runhead__title-block">
           <h1 id="run-title">
-            <span class="h1__id" id="run-id-label">Run 0001</span><span class="h1__sep" aria-hidden="true">·</span><span class="h1__title" id="run-title-label">trace the request boundary</span>
+            <span class="h1__id" id="run-id-label">Run {{ record.run.id | escape }}</span><span class="h1__sep" aria-hidden="true">·</span><span class="h1__title" id="run-title-label">{{ record.run.title | escape }}</span>
           </h1>
-          <p class="runhead__dek">A synthetic record of a governed coding run. No live model, repository, or network is attached.</p>
+          <p class="runhead__dek">This simulated run uses no live model or repository. <a href="run-record.json" download>Download the run record (JSON)</a></p>
         </div>
         <div class="runhead__state" role="group" aria-label="Run status">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="runhead__state-copy">
-            <span class="runhead__state-value" id="run-status">complete</span>
-            <span class="runhead__state-note" id="run-release-state">release held</span>
+            <span class="runhead__state-value" id="run-status">{{ record.run.status | escape }}</span>
+            <span class="runhead__state-note" id="run-release-state">Release {{ record.run.release | escape }}</span>
           </span>
         </div>
       </div>
@@ -75,7 +78,7 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
         <header class="panel__head">
           <div>
             <p class="panel__kicker">01 / Causal timeline</p>
-            <h2 id="timeline-heading" tabindex="-1">Causal timeline <span class="heading-count" id="timeline-count">8 beats</span></h2>
+            <h2 id="timeline-heading" tabindex="-1">Causal timeline <span class="heading-count" id="timeline-count">{{ beat_count }}</span></h2>
           </div>
           <span class="panel__note">append-only</span>
         </header>
@@ -92,10 +95,10 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
               <button class="filter__clear" id="filter-clear" type="button" aria-label="Clear the beat filter" hidden>Clear</button>
             </div>
           </div>
-          <p class="filter__result" id="filter-result" role="status" aria-live="polite">8 beats</p>
+          <p class="filter__result" id="filter-result" role="status" aria-live="polite">{{ beat_count }}</p>
         </div>
 
-        <ol class="timeline" id="beat-list" aria-label="Eight causal beats, in order"></ol>
+        <ol class="timeline" id="beat-list" aria-label="Causal beats in order"></ol>
         <p class="timeline__empty" id="filter-empty" hidden>No beats match this filter. Clear it to return to the record.</p>
 
         <footer class="timeline__foot">
@@ -156,11 +159,11 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
     <footer class="foot">
       <p class="foot__notice">Illustrative record for the Bridlewise docs. Not produced by the engine and not a live model run. All names and values are synthetic.</p>
       <p class="foot__preview"><a class="foot__back" href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> Home</a> · Developer preview · pre-admission · <code>harnessReady: false</code> · not for sensitive code.</p>
-      <p class="foot__schema">Schema <span>run-record/demo@1</span> · <span id="footer-beat-count">8 beats</span> · no network requests</p>
+      <p class="foot__schema">Schema <span>{{ record.schema | escape }}</span> · <span id="footer-beat-count">{{ beat_count }}</span></p>
     </footer>
 
     <noscript>
-      <p class="noscript">This record is rendered by its local JavaScript. Enable JavaScript to read the timeline and inspector; no network requests are made.</p>
+      <p class="noscript">Enable JavaScript for the interactive timeline or <a href="run-record.json" download>download the run record (JSON)</a>.</p>
     </noscript>
   </div>
 
@@ -184,6 +187,7 @@ description: "Follow eight steps in a simulated coding run to see which tools ra
     <button class="button button--quiet shortcuts__done" id="shortcuts-done" type="button">Done</button>
   </dialog>
 
+  <div hidden id="run-record">{{ record | jsonify | escape }}</div>
   <script src="run-demo.js" defer></script>
 </body>
 </html>

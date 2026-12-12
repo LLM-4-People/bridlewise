@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 import { checkDocsLinks } from "../../scripts/check-docs-links.mjs";
 
@@ -33,10 +34,10 @@ test("The primary demo link and embedded run follow the same Pages mount", () =>
 test("Both examples share page metadata and navigation after the skip link", () => {
   const meta = read("docs/_includes/example-meta.html");
   const nav = read("docs/_includes/example-nav.html");
-  assert.ok(meta.includes("<title>{{ page.title | escape }} · {{ site.title | escape }}</title>"));
-  for (const field of ["title", "description"]) {
-    assert.ok(meta.includes(`property="og:${field}" content="{{ page.${field} | escape }}"`));
-  }
+  assert.ok(meta.includes("{% include page-title.html page=page %}"));
+  assert.ok(meta.includes("<title>{{ example_title | escape }} · {{ site.title | escape }}</title>"));
+  assert.ok(meta.includes('property="og:title" content="{{ example_title | escape }}"'));
+  assert.ok(meta.includes('property="og:description" content="{{ page.description | escape }}"'));
   assert.ok(meta.includes('name="description" content="{{ page.description | escape }}"'));
   assert.ok(meta.includes('property="og:image" content="{{ page.image | absolute_url }}"'));
   assert.ok(nav.includes(`href="{{ '/' | relative_url }}"`));
@@ -60,6 +61,61 @@ test("The policy lab links the edit guide to the controls", () => {
   for (const [, id, label] of links) {
     const control = buttons.find(([, attributes]) => attributes.includes(`id="${id}"`));
     assert.ok(control?.[0].includes(label), `The guide must name the control at #${id}`);
+  }
+});
+
+test("The offline timeline and the downloadable record use the same data", () => {
+  const source = read("docs/_data/run_record.json");
+  const record = JSON.parse(source);
+  assert.ok(record.schema && record.beats.length);
+  assert.doesNotMatch(source, /Captured before dispatch.*\d+ words/u);
+
+  const page = read("docs/run/index.html");
+  assert.match(page, /^run_record: true$/mu);
+  assert.match(page, /^title: Run record$/mu);
+  const title = read("docs/_includes/page-title.html");
+  assert.ok(title.includes("if include.page.run_record"));
+  assert.ok(title.includes("Run {{ site.data.run_record.run.id }} · {{ site.data.run_record.run.title }}"));
+  assert.ok(title.includes("{{ include.page.title }}"));
+  const search = read("docs/search.html");
+  assert.match(search, /^permalink: \/search\.json$/mu);
+  assert.ok(search.includes("{% include page-title.html page=p %}"));
+  assert.ok(search.includes('"title":{{ search_title | jsonify }}'));
+
+  assert.ok(page.includes("{% assign record = site.data.run_record %}"));
+  assert.ok(page.includes('<div hidden id="run-record">{{ record | jsonify | escape }}</div>'));
+  assert.ok(page.includes("{{ record.schema | escape }}"));
+  assert.ok(page.includes("{{ record.beats.size }}"));
+  assert.match(page, /<a href="run-record\.json" download>Download/u);
+  const download = read("docs/run/run-record.html");
+  assert.match(download, /^permalink: \/run\/run-record\.json$/mu);
+  assert.ok(download.trimEnd().endsWith("{{ site.data.run_record | jsonify }}"));
+
+  const script = read("docs/run/run-demo.js");
+  assert.ok(script.includes('JSON.parse(document.getElementById("run-record").textContent)'));
+  assert.ok(!script.includes(record.schema));
+  assert.doesNotMatch(script, /\bfetch\s*\(/u);
+});
+
+test("The run viewer rejects missing beats before rendering and escapes counts in markup", () => {
+  const script = read("docs/run/run-demo.js");
+  for (const beats of [[], { length: 2 }]) {
+    const list = {};
+    const record = { textContent: JSON.stringify({ beats }) };
+    const errors = [];
+    runInNewContext(script, {
+      window: { matchMedia: () => ({}) },
+      document: {
+        getElementById: id => ({ "run-record": record, "beat-list": list })[id],
+        querySelector: () => null,
+      },
+      console: { error: (_, error) => errors.push(error.message) },
+    });
+    assert.deepEqual(errors, ["The run record needs a nonempty array of beats."]);
+    assert.match(list.innerHTML, /could not be rendered/u);
+  }
+  for (const count of ["pad(RECORD.beats.length, 2)", "pad(refusals, 2)", "pad(redactions, 2)", "effect.additions", "effect.deletions"]) {
+    assert.ok(script.includes(`escapeHtml(${count})`), `Escape ${count} before inserting it into markup`);
   }
 });
 

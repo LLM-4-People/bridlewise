@@ -1,9 +1,10 @@
+{% capture example_title %}{% include page-title.html page=page %}{% endcapture %}
 <link rel="canonical" href="{{ page.url | absolute_url }}">
 <meta property="og:type" content="article">
-<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:title" content="{{ example_title | escape }}">
 <meta property="og:description" content="{{ page.description | escape }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
 <meta property="og:image" content="{{ page.image | absolute_url }}">
-<title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+<title>{{ example_title | escape }} · {{ site.title | escape }}</title>
 <meta name="description" content="{{ page.description | escape }}">
 <link rel="stylesheet" href="../assets/css/examples.css">

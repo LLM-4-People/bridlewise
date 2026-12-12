@@ -22,25 +22,25 @@
     "capabilities": [
       {
         "id": "model-invocation",
-        "label": "model invocation",
+        "label": "Model invocation",
         "decision": "allow",
         "detail": "synthetic adapter only"
       },
       {
         "id": "repository-mutation",
-        "label": "repository mutation",
+        "label": "Repository mutation",
         "decision": "allow",
         "detail": "workspace writes, never commits"
       },
       {
         "id": "process-execution",
-        "label": "process execution",
+        "label": "Process execution",
         "decision": "allow",
         "detail": "sandboxed checks, no egress"
       },
       {
         "id": "network-egress",
-        "label": "network egress",
+        "label": "Network egress",
         "decision": "deny",
         "detail": "no adapter configured"
       }
@@ -69,7 +69,7 @@
         {
           "id": "ev.0001.01",
           "label": "Operator brief",
-          "detail": "Captured before dispatch · 24 words"
+          "detail": "Captured before dispatch"
         }
       ],
       "redactions": [],
