@@ -161,6 +161,8 @@
   var active = 0;
 
   function isTyping(target) {
+    // After Escape, the closed dialog can still receive the next keystroke.
+    if (target === input) return dialog.open;
     if (!target) return false;
     var tag = target.tagName;
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
@@ -249,6 +251,7 @@
     document.body.classList.add("search-open");
     loadIndex();
     input.focus();
+    if (input.value) input.select();
   }
 
   function close() {
@@ -269,6 +272,7 @@
   });
   input.addEventListener("input", render);
   input.addEventListener("keydown", function (event) {
+    if (!dialog.open) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       active = Math.min(active + 1, filtered.length - 1);
@@ -283,7 +287,7 @@
     }
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "/" && !isTyping(event.target)) {
+    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTyping(event.target)) {
       event.preventDefault();
       open();
     } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
