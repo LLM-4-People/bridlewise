@@ -45,30 +45,9 @@
     }
   ];
 
-  const INITIAL_CAPS = Object.freeze({
-    preflight: true,
-    modelInvocation: false,
-    repositoryMutation: false,
-    processExecution: false,
-    networkEgress: false,
-    durableAudit: false
-  });
-
-  const EFFECT_IDS = Object.freeze([
-    "modelInvocation",
-    "repositoryMutation",
-    "processExecution",
-    "networkEgress"
-  ]);
-
-  const GATE_NAMES = Object.freeze({
-    preflight: "preflight",
-    modelInvocation: "model invocation",
-    repositoryMutation: "repository mutation",
-    processExecution: "process execution",
-    networkEgress: "network egress",
-    durableAudit: "durable audit"
-  });
+  const INITIAL_CAPS = Object.freeze(Object.fromEntries(CAPABILITIES.map(cap => [cap.id, cap.kind === "root"])));
+  const EFFECT_IDS = CAPABILITIES.filter(cap => cap.kind === "effect").map(cap => cap.id);
+  const GATE_NAMES = Object.fromEntries(CAPABILITIES.map(cap => [cap.id, cap.name.toLowerCase()]));
 
   const FLOOR_RULES = Object.freeze({
     no_writes_outside_project: { code: "SF-01", title: "No writes outside project" },
@@ -77,6 +56,8 @@
     no_silent_fallback: { code: "SF-04", title: "No silent fallback" },
     no_auto_commit: { code: "SF-05", title: "No auto-commit" }
   });
+
+  const FLOOR_COUNT = Object.keys(FLOOR_RULES).length;
 
   const ACTIONS = Object.freeze({
     read_file: {
@@ -235,7 +216,7 @@
       return value.map(sortValue);
     }
     if (value && typeof value === "object") {
-      const sorted = {};
+      const sorted = Object.create(null);
       Object.keys(value).sort().forEach(function (key) {
         sorted[key] = sortValue(value[key]);
       });
@@ -288,86 +269,35 @@
       },
       floor: {
         status: "satisfied",
-        rules: 5,
+        rules: FLOOR_COUNT,
         mutable: false
       }
     };
     const hash = "fnv1a64:" + fnv1a64(canonicalString(receipt)).toString(16).padStart(16, "0");
-    const finalReceipt = Object.assign({}, receipt, { receiptHash: hash });
-    const lines = [];
+    return receiptView({ ...receipt, receiptHash: hash });
+  }
 
-    function addLine(lineText, path, value) {
-      lines.push({ text: lineText, path: path || null, value: value });
+  function receiptView(finalReceipt) {
+    const text = JSON.stringify(finalReceipt, null, 2);
+    const lines = text.split("\n").map(text => ({ text, path: null }));
+    let index = 0;
+
+    // Pretty JSON gives each value one line. Nonempty containers also have a closing line.
+    function locate(value, path) {
+      const line = lines[index++];
+      const keys = value !== null && typeof value === "object" ? Object.keys(value) : [];
+      if (!keys.length) {
+        line.path = path;
+        return;
+      }
+      for (const key of keys) {
+        locate(value[key], [...path, Array.isArray(value) ? Number(key) : key]);
+      }
+      index++;
     }
 
-    addLine("{");
-    addLine('  "schemaVersion": 1,', ["schemaVersion"], finalReceipt.schemaVersion);
-    addLine('  "engineConnected": false,', ["engineConnected"], finalReceipt.engineConnected);
-    addLine('  "claim": ' + JSON.stringify(finalReceipt.claim) + ',', ["claim"], finalReceipt.claim);
-    addLine('  "stage": ' + JSON.stringify(finalReceipt.stage) + ',', ["stage"], finalReceipt.stage);
-    addLine(
-      '  "harnessReady": ' + (finalReceipt.harnessReady ? "true" : "false") + ',',
-      ["harnessReady"],
-      finalReceipt.harnessReady
-    );
-    addLine('  "capabilities": [');
-    finalReceipt.capabilities.forEach(function (cap, index) {
-      addLine("    {");
-      addLine('      "id": ' + JSON.stringify(cap.id) + ',', ["capabilities", index, "id"], cap.id);
-      addLine(
-        '      "decision": ' + JSON.stringify(cap.decision) + ',',
-        ["capabilities", index, "decision"],
-        cap.decision
-      );
-      addLine(
-        '      "effectAuthorized": false,',
-        ["capabilities", index, "effectAuthorized"],
-        cap.effectAuthorized
-      );
-      addLine(
-        '      "refusalCode": ' + JSON.stringify(cap.refusalCode) + ',',
-        ["capabilities", index, "refusalCode"],
-        cap.refusalCode
-      );
-      addLine('      "required": true', ["capabilities", index, "required"], cap.required);
-      addLine("    }" + (index < finalReceipt.capabilities.length - 1 ? "," : ""));
-    });
-    addLine("  ],");
-    addLine('  "counts": {');
-    addLine('    "allowed": ' + finalReceipt.counts.allowed + ',', ["counts", "allowed"], finalReceipt.counts.allowed);
-    addLine('    "denied": ' + finalReceipt.counts.denied + ',', ["counts", "denied"], finalReceipt.counts.denied);
-    addLine(
-      '    "required": ' + finalReceipt.counts.required,
-      ["counts", "required"],
-      finalReceipt.counts.required
-    );
-    addLine("  },");
-    addLine('  "floor": {');
-    addLine(
-      '    "status": ' + JSON.stringify(finalReceipt.floor.status) + ',',
-      ["floor", "status"],
-      finalReceipt.floor.status
-    );
-    addLine('    "rules": ' + finalReceipt.floor.rules + ',', ["floor", "rules"], finalReceipt.floor.rules);
-    addLine(
-      '    "mutable": ' + (finalReceipt.floor.mutable ? "true" : "false"),
-      ["floor", "mutable"],
-      finalReceipt.floor.mutable
-    );
-    addLine("  },");
-    addLine('  "receiptHash": ' + JSON.stringify(hash), ["receiptHash"], hash);
-    addLine("}");
-
-    return {
-      text: lines.map(function (line) { return line.text; }).join("\n"),
-      lines: lines,
-      hash: hash,
-      ready: harnessReady,
-      allowed: allowed,
-      denied: denied,
-      stage: receipt.stage,
-      capabilities: finalReceipt.capabilities
-    };
+    locate(finalReceipt, []);
+    return { text, lines, receipt: finalReceipt };
   }
 
   /* ── Receipt rendering ───────────────────────────────────────────────── */
@@ -428,17 +358,20 @@
     dom.receiptCode.replaceChildren(fragment);
   }
 
-  function pathKey(path) {
-    return path.join("/");
-  }
-
-  function pathLabel(path, receipt) {
-    if (path[0] === "capabilities") {
-      const capability = receipt.capabilities[path[1]];
-      const id = capability ? capability.id : "capabilities[" + path[1] + "]";
-      return id + "." + path.slice(2).join(".");
+  function pathLabel(path, view) {
+    let label = "";
+    if (path[0] === "capabilities" && typeof path[1] === "number") {
+      label = view.receipt.capabilities[path[1]]?.id || "capabilities[" + path[1] + "]";
+      path = path.slice(2);
     }
-    return path.join(".");
+    for (const part of path) {
+      if (typeof part === "string" && /^[a-zA-Z_$][a-zA-Z0-9_$]*$/u.test(part)) {
+        label += (label ? "." : "") + part;
+      } else {
+        label += "[" + JSON.stringify(part) + "]";
+      }
+    }
+    return label;
   }
 
   function compareReceipts(previous, fresh) {
@@ -449,14 +382,7 @@
     const previousByPath = new Map();
     previous.lines.forEach(function (line) {
       if (line.path) {
-        previousByPath.set(pathKey(line.path), line);
-      }
-    });
-
-    const freshPaths = new Set();
-    fresh.lines.forEach(function (line) {
-      if (line.path) {
-        freshPaths.add(pathKey(line.path));
+        previousByPath.set(JSON.stringify(line.path), line);
       }
     });
 
@@ -466,9 +392,11 @@
       if (!line.path) {
         return;
       }
-      const key = pathKey(line.path);
+      const key = JSON.stringify(line.path);
       const oldLine = previousByPath.get(key);
-      if (!oldLine || !Object.is(oldLine.value, line.value)) {
+      previousByPath.delete(key);
+      // A new sibling can add a comma without changing this field.
+      if (!oldLine || oldLine.text.replace(/,$/u, "") !== line.text.replace(/,$/u, "")) {
         changes.push({
           index: index,
           label: pathLabel(line.path, fresh),
@@ -478,10 +406,7 @@
       }
     });
 
-    previous.lines.forEach(function (line) {
-      if (!line.path || freshPaths.has(pathKey(line.path))) {
-        return;
-      }
+    previousByPath.forEach(function (line) {
       changes.push({
         index: -1,
         label: pathLabel(line.path, previous),
@@ -559,6 +484,7 @@
 
   function updateReceipt(announcement) {
     const fresh = buildReceipt();
+    const { harnessReady, stage, counts, receiptHash } = fresh.receipt;
     const changes = compareReceipts(currentReceipt, fresh);
     const changedIndexes = new Set();
 
@@ -570,18 +496,18 @@
 
     renderReceiptLines(fresh.lines, changedIndexes);
 
-    if (changes.length > 0) {
+    if (currentReceipt) {
       renderDiff(changes);
-    } else if (!currentReceipt) {
+    } else {
       dom.diffCount.textContent = "no change";
     }
 
-    dom.receiptReady.textContent = fresh.ready ? "true" : "false";
-    dom.receiptReady.dataset.state = fresh.ready ? "allow" : "deny";
-    dom.receiptStage.textContent = fresh.stage;
-    dom.receiptAllowed.textContent = String(fresh.allowed);
-    dom.receiptDenied.textContent = String(fresh.denied);
-    dom.receiptDigest.textContent = fresh.hash;
+    dom.receiptReady.textContent = harnessReady ? "true" : "false";
+    dom.receiptReady.dataset.state = harnessReady ? "allow" : "deny";
+    dom.receiptStage.textContent = stage;
+    dom.receiptAllowed.textContent = String(counts.allowed);
+    dom.receiptDenied.textContent = String(counts.denied);
+    dom.receiptDigest.textContent = receiptHash;
 
     if (announcement) {
       setReceiptLive(
@@ -597,13 +523,13 @@
     } else {
       setReceiptLive(
         "Modeled receipt: harnessReady " +
-          (fresh.ready ? "true" : "false") +
+          (harnessReady ? "true" : "false") +
           "; " +
-          fresh.allowed +
+          counts.allowed +
           " admitted, " +
-          fresh.denied +
+          counts.denied +
           " denied; stage " +
-          fresh.stage +
+          stage +
           "."
       );
     }
@@ -619,9 +545,10 @@
 
   function updateFloorStatus() {
     const last = state.lastFloorRefusal;
+    const intact = FLOOR_COUNT + " / " + FLOOR_COUNT + " rules intact · ";
     if (last) {
       dom.floorStatusText.textContent =
-        "5 / 5 rules intact · " +
+        intact +
         state.floorRefusals +
         " floor refusal" +
         (state.floorRefusals === 1 ? "" : "s") +
@@ -631,7 +558,7 @@
         floorRuleLabel(last.rule) +
         ")";
     } else {
-      dom.floorStatusText.textContent = "5 / 5 rules intact · no floor refusals this session";
+      dom.floorStatusText.textContent = intact + "no floor refusals this session";
     }
   }
 
@@ -764,7 +691,7 @@
         syncUI();
         addBeat("gate.preflight", "deny", "preflight_suspended", "preflight");
         updateReceipt(
-          "Preflight withdrawn. All six gates closed atomically; harnessReady false."
+          "Preflight withdrawn. All gates are closed."
         );
       } else {
         state.caps.preflight = true;
@@ -860,7 +787,7 @@
           GATE_NAMES[capId].slice(1) +
           " admitted. " +
           (allAdmitted()
-            ? "All six gates are open in the model; harnessReady is true."
+            ? "All gates are open in the model."
             : "The modeled receipt is not ready yet.")
       );
       return;
@@ -1046,7 +973,7 @@
     resetOutcome();
     renderBeats();
     syncUI();
-    updateReceipt("Lab reset to the initial posture: preflight admitted; five gates denied.");
+    updateReceipt("Lab reset. Only preflight is admitted.");
 
     window.clearTimeout(copyTimer);
     dom.copyButton.dataset.copied = "false";
@@ -1105,7 +1032,7 @@
       return;
     }
     window.clearTimeout(copyTimer);
-    const copied = await writeClipboard(currentReceipt.text + "\n");
+    const copied = await writeClipboard(currentReceipt.text);
 
     dom.copyButton.dataset.copied = copied ? "true" : "false";
     dom.copyButton.dataset.error = copied ? "false" : "true";
