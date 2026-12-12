@@ -152,6 +152,7 @@
   if (!dialog || typeof dialog.showModal !== "function") return;
   var input = dialog.querySelector("[data-search-input]");
   var status = dialog.querySelector("[data-search-status]");
+  var retry = dialog.querySelector("[data-search-retry]");
   var list = dialog.querySelector("[data-search-results]");
   var openers = document.querySelectorAll("[data-search-open]");
   var index = null;
@@ -165,45 +166,52 @@
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
   }
 
-  function loadIndex() {
-    if (index !== null || loading) return Promise.resolve(index);
+  function isSearchEntry(entry) {
+    return entry && typeof entry.title === "string" && typeof entry.url === "string";
+  }
+
+  async function loadIndex() {
+    if (loading) return;
+    if (index !== null) return render();
     loading = true;
-    return fetch(dialog.dataset.searchUrl, { credentials: "same-origin" })
-      .then(function (response) {
-        if (!response.ok) throw new Error("search index unavailable");
-        return response.json();
-      })
-      .then(function (data) {
-        index = Array.isArray(data) ? data : [];
-        return index;
-      })
-      .catch(function () {
-        index = [];
-        return index;
-      })
-      .finally(function () {
-        loading = false;
-      });
+    if (retry) retry.hidden = true;
+    status.textContent = "Loading the search index…";
+    try {
+      var response = await fetch(dialog.dataset.searchUrl, { credentials: "same-origin" });
+      if (!response.ok) throw new Error("Search index unavailable");
+      var data = await response.json();
+      if (!Array.isArray(data) || !data.length || !data.every(isSearchEntry)) {
+        throw new Error("Invalid search index");
+      }
+      index = data;
+    } catch {
+      status.textContent = "Search is unavailable. Try again or use the footer links.";
+      if (retry) retry.hidden = false;
+      return;
+    } finally {
+      loading = false;
+    }
+    if (dialog.open) render();
   }
 
   function render() {
+    if (index === null) return;
     var query = input.value.trim().toLowerCase();
-    var source = index || [];
     if (query.length === 0) {
-      filtered = source.slice(0, 8);
+      filtered = index.slice(0, 8);
     } else {
-      filtered = source.filter(function (entry) {
+      filtered = index.filter(function (entry) {
         return (entry.title + " " + (entry.description || "") + " " + (entry.content || "")).toLowerCase().indexOf(query) !== -1;
       }).slice(0, 20);
     }
     active = 0;
     list.textContent = "";
     if (filtered.length === 0) {
-      status.textContent = source.length === 0 ? "The index is unavailable. Use the footer links." : "No match in the record. Try a broader word.";
+      status.textContent = "No match in the record. Try a broader word.";
       return;
     }
     status.textContent = query.length === 0
-      ? "Start with these pages, or type to search " + source.length + " entries."
+      ? "Start with these pages, or type to search " + index.length + " entries."
       : filtered.length + " match" + (filtered.length === 1 ? "" : "es") + " in the record.";
     filtered.forEach(function (entry, position) {
       var item = document.createElement("li");
@@ -239,8 +247,7 @@
     if (dialog.open) return;
     dialog.showModal();
     document.body.classList.add("search-open");
-    loadIndex().then(render);
-    input.value = "";
+    loadIndex();
     input.focus();
   }
 
@@ -255,6 +262,10 @@
   dialog.addEventListener("cancel", function () { document.body.classList.remove("search-open"); });
   dialog.addEventListener("click", function (event) {
     if (event.target === dialog) close();
+  });
+  if (retry) retry.addEventListener("click", function () {
+    input.focus();
+    loadIndex();
   });
   input.addEventListener("input", render);
   input.addEventListener("keydown", function (event) {
